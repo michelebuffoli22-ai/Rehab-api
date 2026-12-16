@@ -3048,6 +3048,16 @@ document.addEventListener('DOMContentLoaded', async function() {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') chiudiLinkModal();
   });
+
+  // Link della scheda incollato nella stessa scheda del browser dove è aperto
+  // il gestionale: cambia solo la parte dopo "#", quindi ricarichiamo la pagina
+  // per mostrare la scheda del paziente invece dell'editor.
+  window.addEventListener('hashchange', () => {
+    const conScheda = window.location.hash.indexOf(LINK_PREFISSO) === 0;
+    if (conScheda !== document.documentElement.classList.contains('modo-paziente')) {
+      window.location.reload();
+    }
+  });
 </script>
 </body>
 </html>
