@@ -1101,15 +1101,15 @@
   html.modo-paziente .s-rep.is-timer { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   .scheda-errore { padding: 24px 18px; font-size: 14px; line-height: 1.5; }
 </style>
-<script src="vendor/qrcode.js"></script>
-<script src="vendor/fflate.js"></script>
+<script src="/vendor/qrcode.js"></script>
+<script src="/vendor/fflate.js"></script>
 <meta property="og:title" content="Scheda esercizi – Michele Buffoli, Fisioterapista OMPT">
 <meta property="og:description" content="Tocca per aprire la tua scheda personale con video e timer.">
 <meta property="og:image" content="https://rehab-api-xi.vercel.app/img/avatar.jpg">
 <meta property="og:type" content="website">
 <script>
   // Link inviato al paziente: mostra solo la scheda (prima che la pagina venga disegnata)
-  if (window.location.hash.indexOf('#s=') === 0) document.documentElement.classList.add('modo-paziente');
+  if (window.location.hash.indexOf('#s=') === 0 || /^\/s\/[A-Za-z0-9]+\/?$/.test(window.location.pathname)) document.documentElement.classList.add('modo-paziente');
 </script>
 </head>
 <body>
@@ -1136,9 +1136,9 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
       Salva come Base
     </button>
-    <button class="btn-export-wa" onclick="esportaWhatsApp()" title="Scarica la scheda come file .html da inviare su WhatsApp">
+    <button class="btn-export-wa" onclick="inviaLinkScheda()" title="Crea il link della scheda da mandare al paziente (oppure scarica il file .html)">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Invia su WhatsApp (.html)
+      Invia al paziente
     </button>
     <button class="btn-print" onclick="stampaPDF()">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -2439,7 +2439,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 <div class="link-modal" id="linkModal" onclick="if(event.target===this) chiudiLinkModal()">
   <div class="link-dialog">
     <h3>Invia la scheda come link</h3>
-    <p>Il paziente apre il link e vede la scheda nel browser, con video e timer funzionanti anche su iPhone. I dati della scheda sono dentro il link stesso: non vengono salvati su nessun server.</p>
+    <p>Il paziente apre il link e vede la scheda nel browser, con video, timer e suono funzionanti anche su iPhone. Sul sito vengono salvati solo esercizi e dosaggi: nome e diagnosi del paziente non vengono salvati.</p>
     <input type="text" id="linkSchedaInput" readonly onclick="this.select()">
     <div class="link-actions">
       <a id="linkWhatsapp" class="primario" href="#" target="_blank" rel="noopener noreferrer">Apri WhatsApp con il messaggio</a>
@@ -2991,9 +2991,36 @@ document.addEventListener('DOMContentLoaded', async function() {
     };
   }
 
-  async function creaLinkScheda() {
+  function codiceDaPercorso() {
+    const m = window.location.pathname.match(/^\/s\/([A-Za-z0-9]+)\/?$/);
+    return m ? m[1] : '';
+  }
+
+  // Link lungo: tutta la scheda dentro il link (funziona sempre, nessun archivio)
+  async function creaLinkLungo() {
     const codice = await comprimiTesto(JSON.stringify(statoPerLink()));
-    return window.location.origin + window.location.pathname + LINK_PREFISSO + codice;
+    return window.location.origin + '/' + LINK_PREFISSO + codice;
+  }
+
+  // Link corto: esercizi salvati nell'archivio del sito, nel link solo codice e nome.
+  // Nome e diagnosi non vengono inviati al server. Se l'archivio non risponde
+  // si usa il link lungo.
+  async function creaLinkScheda() {
+    try {
+      const p = statoPerLink();
+      const nome = p.n;
+      delete p.n; delete p.d;
+      const r = await fetch('/api/scheda', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(p)
+      });
+      if (r.ok) {
+        const { id } = await r.json();
+        if (id) return window.location.origin + '/s/' + id + (nome ? '#' + encodeURIComponent(nome) : '');
+      }
+    } catch (e) { console.warn('Archivio schede non disponibile, uso il link lungo', e); }
+    return creaLinkLungo();
   }
 
   /* ── Finestra "Invia link" ── */
@@ -3037,14 +3064,26 @@ document.addEventListener('DOMContentLoaded', async function() {
   /* ── Scheda aperta dal paziente tramite link ── */
   async function avviaModoPaziente() {
     try {
-      const codice = decodeURIComponent(window.location.hash.slice(LINK_PREFISSO.length)).replace(/[^A-Za-z0-9_-]/g, '');
-      const stato = statoDaLink(JSON.parse(await decomprimiTesto(codice)));
+      let stato;
+      const id = codiceDaPercorso();
+      if (id) {
+        const r = await fetch('/api/scheda?id=' + encodeURIComponent(id));
+        if (!r.ok) throw new Error('scheda non trovata: ' + r.status);
+        const p = await r.json();
+        p.n = decodeURIComponent(window.location.hash.slice(1) || '');
+        stato = statoDaLink(p);
+      } else {
+        const codice = decodeURIComponent(window.location.hash.slice(LINK_PREFISSO.length)).replace(/[^A-Za-z0-9_-]/g, '');
+        stato = statoDaLink(JSON.parse(await decomprimiTesto(codice)));
+      }
       applicaStatoScheda(stato);
       if (stato.nome) document.title = 'Scheda esercizi – ' + stato.nome;
+      if (!stato.diagnosi) document.getElementById('lblDiagnosi').style.display = 'none';
+      if (!stato.nome) document.getElementById('lblNome').innerText = 'La tua scheda';
     } catch (e) {
       console.error(e);
       document.getElementById('sExContainer').innerHTML =
-        '<div class="scheda-errore">Non riesco ad aprire la scheda da questo link: probabilmente è stato copiato solo in parte. Chiedi al fisioterapista di inviartelo di nuovo.</div>';
+        '<div class="scheda-errore">Non riesco ad aprire la scheda da questo link: forse è stato copiato solo in parte o manca la connessione. Riprova, oppure chiedi al fisioterapista di inviartelo di nuovo.</div>';
     }
     // Sul telefono del paziente non c'è niente da salvare
     ultimoSnapshot = archSnapshot();
@@ -3058,6 +3097,7 @@ document.addEventListener('DOMContentLoaded', async function() {
   // il gestionale: cambia solo la parte dopo "#", quindi ricarichiamo la pagina
   // per mostrare la scheda del paziente invece dell'editor.
   window.addEventListener('hashchange', () => {
+    if (codiceDaPercorso()) return;
     const conScheda = window.location.hash.indexOf(LINK_PREFISSO) === 0;
     if (conScheda !== document.documentElement.classList.contains('modo-paziente')) {
       window.location.reload();
