@@ -4,7 +4,7 @@
   "description": "API per database esercizi Notion",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node tests/test_accesso.mjs && node tests/test_scheda_api.mjs"
   },
   "repository": {
     "type": "git",
