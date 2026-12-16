@@ -38,11 +38,20 @@ function getMultiSelect(prop) {
 
 export default async function handler(req, res) {
   try {
-    const response = await notion.databases.query({
-      database_id: databaseId,
-    });
+    // Notion restituisce al massimo 100 righe per richiesta: leggiamo tutte le pagine.
+    const pagine = [];
+    let cursore;
+    do {
+      const response = await notion.databases.query({
+        database_id: databaseId,
+        page_size: 100,
+        start_cursor: cursore,
+      });
+      pagine.push(...response.results);
+      cursore = response.has_more ? response.next_cursor : undefined;
+    } while (cursore);
 
-    const exercises = response.results.map((page) => {
+    const exercises = pagine.map((page) => {
       const p = page.properties;
 
      return {
@@ -83,6 +92,9 @@ export default async function handler(req, res) {
 };
     });
 
+    // Cache sul server Vercel: risposta immediata, aggiornamento in background.
+    // 5 minuti sono sotto la scadenza (1 ora) dei link alle immagini caricate su Notion.
+    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
     res.status(200).json(exercises);
 
   } catch (err) {

@@ -1050,6 +1050,67 @@
     .arch-modal, .arch-toast, .arch-status { display: none !important; }
   }
 </style>
+<style id="schedaDigitaleStyle">
+  /* ── ANTEPRIMA DIGITALE / CARTACEA ── */
+  .preview-toolbar { display: flex; align-items: center; gap: 8px; align-self: stretch; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; }
+  .preview-toolbar .preview-label { margin-bottom: 0; }
+  .modo-switch { display: inline-flex; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 3px; }
+  .modo-switch button { border: none; background: transparent; color: rgba(255,255,255,0.65); font-family: inherit; font-size: 12px; font-weight: 700;
+    padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  .modo-switch button.active { background: #fff; color: #0a1630; }
+  .scheda.anteprima-cartacea .s-ex-print-image { display: flex; }
+  .scheda.anteprima-cartacea .s-video-btn { display: none; }
+
+  /* Immagine + QR del video (cartacea) */
+  .s-ex-print-image { gap: 10px; align-items: center; padding: 2px 12px 8px; }
+  .s-ex-print-image .s-ex-foto { flex: 1; min-width: 0; }
+  .s-ex-print-image .s-ex-foto img { width: 100%; max-height: 170px; object-fit: contain; display: block; border-radius: 8px; background: #fff; }
+  .s-ex-print-image .s-ex-qr { flex: none; width: 86px; text-align: center; font-size: 9px; font-weight: 700; line-height: 1.2; color: inherit; }
+  .s-ex-print-image .s-ex-qr img { width: 80px !important; height: 80px !important; max-height: none !important; display: block; margin: 0 auto 3px;
+    background: #fff; border-radius: 4px; image-rendering: pixelated; }
+  @media print {
+    .s-ex-print-image { display: flex !important; }
+    .preview-toolbar, .link-modal { display: none !important; }
+    .s-rep.is-timer .s-rep-unit { display: none !important; }
+  }
+
+  /* ── FINESTRA INVIO LINK ── */
+  .link-modal { position: fixed; inset: 0; z-index: 520; display: none; align-items: center; justify-content: center;
+    background: rgba(2,6,15,0.72); backdrop-filter: blur(3px); padding: 20px; }
+  .link-modal.open { display: flex; }
+  .link-dialog { background: var(--sidebar); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; width: min(520px, 100%);
+    padding: 22px; box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+  .link-dialog h3 { font-size: 16px; margin-bottom: 6px; }
+  .link-dialog p { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5; margin-bottom: 12px; }
+  .link-dialog input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.06); color: #fff; font-family: inherit; font-size: 12px; margin-bottom: 14px; }
+  .link-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .link-actions a, .link-actions button { display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    border: none; border-radius: 10px; padding: 11px 12px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    background: rgba(255,255,255,0.08); color: #fff; }
+  .link-actions .primario { background: #10b981; grid-column: 1 / -1; }
+  .link-actions .secondario-chiudi { grid-column: 1 / -1; background: transparent; color: rgba(255,255,255,0.55); }
+
+  /* ── SCHEDA APERTA DAL PAZIENTE (link) ── */
+  html.modo-paziente body { min-height: 100vh; display: block; }
+  html.modo-paziente .topbar, html.modo-paziente .sidebar, html.modo-paziente .exercise-sheet,
+  html.modo-paziente .preview-toolbar, html.modo-paziente .arch-modal, html.modo-paziente .link-modal { display: none !important; }
+  html.modo-paziente .app { display: block; }
+  html.modo-paziente .preview-area { background: #060f1e; padding: 14px 10px 28px; overflow: visible; }
+  html.modo-paziente .scheda { width: 100%; max-width: 480px; margin: 0 auto; }
+  html.modo-paziente .s-rep.is-timer { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .scheda-errore { padding: 24px 18px; font-size: 14px; line-height: 1.5; }
+</style>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/fflate.js"></script>
+<meta property="og:title" content="Scheda esercizi – Michele Buffoli, Fisioterapista OMPT">
+<meta property="og:description" content="Tocca per aprire la tua scheda personale con video e timer.">
+<meta property="og:image" content="https://rehab-api-xi.vercel.app/img/avatar.jpg">
+<meta property="og:type" content="website">
+<script>
+  // Link inviato al paziente: mostra solo la scheda (prima che la pagina venga disegnata)
+  if (window.location.hash.indexOf('#s=') === 0) document.documentElement.classList.add('modo-paziente');
+</script>
 </head>
 <body>
 
@@ -1075,7 +1136,7 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
       Salva come Base
     </button>
-    <button class="btn-export-wa" onclick="esportaWhatsApp()">
+    <button class="btn-export-wa" onclick="esportaWhatsApp()" title="Scarica la scheda come file .html da inviare su WhatsApp">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       Invia su WhatsApp (.html)
     </button>
@@ -1216,7 +1277,13 @@
   </div>
 
   <div class="preview-area">
-    <div class="preview-label">Anteprima scheda</div>
+    <div class="preview-toolbar">
+      <div class="preview-label">Anteprima scheda</div>
+      <div class="modo-switch" role="group" aria-label="Tipo di anteprima">
+        <button class="active" data-modo="digitale" onclick="setModoAnteprima('digitale')">📱 Digitale (video)</button>
+        <button data-modo="cartacea" onclick="setModoAnteprima('cartacea')">🖨️ Cartacea (immagine)</button>
+      </div>
+    </div>
     <div class="scheda theme-rehab" id="scheda">
 
       
@@ -1288,8 +1355,6 @@
   
   let selectedExerciseId = null;
 
-  // Per tracciare i timer attivi ed evitare conflitti
-  let activeTimers = {};
 
   document.getElementById('pData').valueAsDate = new Date();
 
@@ -1447,8 +1512,21 @@
   async function cercaEserciziNotion() {
     const endpoint = endpointNotion();
 
-    setNotionStatus('Ricerca in corso su Exercise Database...');
-    document.getElementById('notionResults').innerHTML = '';
+    // Mostra subito l'ultima copia salvata, poi aggiorna da Notion
+    if (!allExercises.length) {
+      try {
+        const salvati = JSON.parse(localStorage.getItem('mb_libreria_cache_v1') || 'null');
+        if (Array.isArray(salvati) && salvati.length) {
+          notionCache = salvati;
+          allExercises = [...salvati];
+          applicaFiltri();
+        }
+      } catch (e) {}
+    }
+    if (!allExercises.length) {
+      setNotionStatus('Ricerca in corso su Exercise Database...');
+      document.getElementById('notionResults').innerHTML = '';
+    }
 
     try {
       const url = new URL(endpoint);
@@ -1461,11 +1539,7 @@
       const data = await response.json();
       const rows = Array.isArray(data) ? data : (data.exercises || data.results || []);
       notionCache = rows.map(normalizzaEsercizioNotion);
-      // Debug: log immagine per "Single Leg Hop" quando carichiamo da Notion
-      try {
-        const single = notionCache.find(e => e.nome === 'Single Leg Hop');
-        if (single) console.log({ nome: single.nome, immagine: single.immagine });
-      } catch(e) {}
+      try { localStorage.setItem('mb_libreria_cache_v1', JSON.stringify(notionCache)); } catch (e) {}
       allExercises = [...notionCache];
       applicaFiltri();
       if (!notionCache.length) setNotionStatus('Nessun esercizio trovato nella libreria.');
@@ -1654,11 +1728,6 @@ function aggiungiEsercizioDaNotion(id, button){
     exercise.immagine || ''
     );
 
-  // Debug: log when adding Single Leg Hop from Notion
-  try {
-    if (exercise.nome === 'Single Leg Hop') console.log({ nome: exercise.nome, immagine: exercise.immagine });
-  } catch(e) {}
-
     aggiorna();
 
     applicaFiltri();
@@ -1751,68 +1820,207 @@ function esercizioGiaPresente(nome){
   }
 
   // LOGICA AGGIORNATA: Estrema flessibilità su virgolette (comprese inclinate), s, e sec con tolleranza spazi
+  // ── Timer esercizi ─────────────────────────────────────────────
+  // Riconosce i tempi scritti in modi diversi: 30s, 30", 45 sec, 1', 1 min,
+  // 1'30", 1:30, 3x30s, 30-45s (prende il primo valore), "30s per lato".
   function estraiSecondi(stringa) {
     if (!stringa) return null;
-    let pulita = stringa.trim().toLowerCase();
-    
-    // Riconosce formati: "30s", "30 s", "30sec", "30 sec", "30\"", "30”", "30'", "30″" ecc.
-    // Intercetta qualsiasi combinazione numerica seguita da s, sec o simboli di apice/virgoletta
-    let match = pulita.match(/^(\d+)\s*(s|sec|”|"|“|'|″|′)$/);
-    if (match) {
-      return parseInt(match[1], 10);
-    }
+    let s = String(stringa).trim().toLowerCase()
+      .replace(/[”“″]/g, '"').replace(/[’′]/g, "'").replace(',', '.');
+    s = s.replace(/^\d+\s*[x×]\s*/, '');                 // "3x30s" -> "30s"
+    let m = s.match(/^(\d{1,2}):(\d{2})\b/);               // 1:30
+    if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    m = s.match(/^(\d+)\s*(?:'|min\b|mins\b|minut[oi]\b)\s*(?:(\d+)\s*(?:"|s\b|sec\b|secondi\b))?/);
+    if (m) return parseInt(m[1], 10) * 60 + (m[2] ? parseInt(m[2], 10) : 0);
+    m = s.match(/^(\d+)(?:\s*[-–\/]\s*\d+)?\s*(?:"|s\b|sec\b|secs\b|second[oi]\b)/);
+    if (m) return parseInt(m[1], 10);
     return null;
   }
 
-  // Gestore del clic sul timer
-  function gestisciTimer(element, secondiTotali, valoreOriginale) {
-    const timerKey = element.id;
+  function formattaSecondiTimer(sec) {
+    if (sec >= 60) return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    return sec + '"';
+  }
 
-    // Se il timer sta già girando o è finito, lo azzeriamo al click successivo
-    if (activeTimers[timerKey]) {
-      clearInterval(activeTimers[timerKey].interval);
-      delete activeTimers[timerKey];
+  // Audio: su iPhone l'audio si può attivare solo dentro un tocco dell'utente,
+  // quindi lo sblocchiamo all'avvio del timer e lo riusiamo alla fine.
+  function sbloccaAudioTimer() {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      if (!window._timerAudio) window._timerAudio = new C();
+      if (window._timerAudio.state === 'suspended') window._timerAudio.resume();
+      const ctx = window._timerAudio, o = ctx.createOscillator(), g = ctx.createGain();
+      g.gain.value = 0.0001; o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.01);
+    } catch (e) {}
+  }
+
+  function bipFineTimer() {
+    try {
+      const ctx = window._timerAudio;
+      if (ctx) {
+        const t = ctx.currentTime;
+        [0, 0.35, 0.7].forEach(d => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'sine'; o.frequency.setValueAtTime(880, t + d);
+          g.gain.setValueAtTime(0.35, t + d);
+          g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.25);
+          o.start(t + d); o.stop(t + d + 0.26);
+        });
+      }
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {}
+  }
+
+  // Tiene lo schermo acceso mentre un timer è in corso (dove il browser lo permette)
+  async function gestisciSchermoAcceso() {
+    try {
+      const attivi = Object.values(window._timerAttivi || {}).some(t => !t.finito);
+      if (attivi && !window._wakeLock && navigator.wakeLock) {
+        window._wakeLock = await navigator.wakeLock.request('screen');
+        window._wakeLock.addEventListener('release', () => { window._wakeLock = null; });
+      } else if (!attivi && window._wakeLock) {
+        window._wakeLock.release(); window._wakeLock = null;
+      }
+    } catch (e) {}
+  }
+
+  function aggiornaTimer(timerKey) {
+    const t = (window._timerAttivi || {})[timerKey];
+    if (!t || t.finito) return;
+    const valore = t.element.querySelector('.s-rep-value');
+    const unita = t.element.querySelector('.s-rep-unit');
+    const restanti = Math.max(0, Math.ceil((t.fine - Date.now()) / 1000));
+    if (restanti <= 0) {
+      clearInterval(t.interval);
+      t.finito = true;
+      t.element.classList.remove('timer-running');
+      t.element.classList.add('timer-finished');
+      valore.innerText = 'FINE';
+      if (unita) unita.innerText = 'Tocca per azzerare';
+      bipFineTimer();
+      gestisciSchermoAcceso();
+    } else {
+      valore.innerText = formattaSecondiTimer(restanti);
+    }
+  }
+
+  // Tocco sul riquadro: avvia il conto alla rovescia; un secondo tocco lo azzera.
+  // Il tempo è calcolato sull'orario di fine, quindi resta giusto anche se
+  // il telefono rallenta la pagina o lo schermo si spegne.
+  function gestisciTimer(element, secondiTotali, valoreOriginale) {
+    window._timerAttivi = window._timerAttivi || {};
+    const timerKey = element.id;
+    const valore = element.querySelector('.s-rep-value');
+    const unita = element.querySelector('.s-rep-unit');
+    const esistente = window._timerAttivi[timerKey];
+
+    if (esistente) {
+      clearInterval(esistente.interval);
+      delete window._timerAttivi[timerKey];
       element.classList.remove('timer-running', 'timer-finished');
-      element.querySelector('.s-rep-value').innerText = valoreOriginale;
+      valore.innerText = valoreOriginale;
+      if (unita) unita.innerText = 'Tocca per avviare';
+      gestisciSchermoAcceso();
       return;
     }
 
-    // Inizializzazione Countdown
-    let secondiRimanenti = secondiTotali;
+    sbloccaAudioTimer();
     element.classList.add('timer-running');
-    element.querySelector('.s-rep-value').innerText = secondiRimanenti + '"';
+    if (unita) unita.innerText = 'Tocca per fermare';
+    const t = { element, fine: Date.now() + secondiTotali * 1000, finito: false, interval: null };
+    window._timerAttivi[timerKey] = t;
+    valore.innerText = formattaSecondiTimer(secondiTotali);
+    t.interval = setInterval(() => aggiornaTimer(timerKey), 250);
+    gestisciSchermoAcceso();
 
-    let interval = setInterval(() => {
-      secondiRimanenti--;
-      if (secondiRimanenti <= 0) {
-        clearInterval(interval);
-        element.classList.remove('timer-running');
-        element.classList.add('timer-finished');
-        element.querySelector('.s-rep-value').innerText = "FINE";
-        
-        // Segnale acustico software (Bip) senza dipendenze da file musicali
-        try {
-          let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          let oscillator = audioCtx.createOscillator();
-          let gainNode = audioCtx.createGain();
-          oscillator.connect(gainNode);
-          gainNode.connect(audioCtx.destination);
-          oscillator.type = 'sine';
-          oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // Nota LA
-          gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
-          oscillator.start();
-          oscillator.stop(audioCtx.currentTime + 0.3); // Dura 300 millisecondi
-        } catch(e) {}
+    if (!window._timerVisibilita) {
+      window._timerVisibilita = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        Object.keys(window._timerAttivi || {}).forEach(aggiornaTimer);
+        window._wakeLock = null;
+        gestisciSchermoAcceso();
+      });
+    }
+  }
 
-      } else {
-        element.querySelector('.s-rep-value').innerText = secondiRimanenti + '"';
-      }
-    }, 1000);
+  function azzeraTuttiITimer() {
+    Object.values(window._timerAttivi || {}).forEach(t => clearInterval(t.interval));
+    window._timerAttivi = {};
+    gestisciSchermoAcceso();
+  }
 
-    activeTimers[timerKey] = {
-      interval: interval,
-      valoreOriginale: valoreOriginale
-    };
+  // ── Timer senza JavaScript (file .html aperto nell'anteprima di iPhone) ──
+  // L'anteprima dei file di iOS mostra la pagina ma non esegue JavaScript:
+  // nel file scaricato ogni timer ha anche una versione solo CSS, attivata da
+  // una casella invisibile che copre il riquadro. Il conto alla rovescia è un
+  // "nastro" di numeri che scorre di una riga al secondo (solo spostamenti,
+  // supportati anche dai browser più limitati). Se JavaScript funziona
+  // (file aperto in Safari o Chrome) si usa il timer normale, con il bip.
+  function aggiungiTimerSenzaJavascript(doc) {
+    const secondiUsati = new Set();
+    doc.querySelectorAll('.s-rep.is-timer').forEach(el => {
+      const sec = estraiSecondi(el.getAttribute('data-original'));
+      if (!sec || sec > 1800) return;
+      secondiUsati.add(sec);
+      el.classList.add('ct');
+      el.style.setProperty('--ct-durata', sec + 's');
+      const valore = el.querySelector('.s-rep-value');
+      if (valore) valore.classList.add('ct-fermo');
+      const cb = doc.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'ct-cb';
+      cb.setAttribute('aria-label', 'Avvia o azzera il timer');
+      el.insertBefore(cb, el.firstChild);
+      const finestra = doc.createElement('span');
+      finestra.className = 's-rep-value ct-finestra';
+      const nastro = doc.createElement('span');
+      nastro.className = 'ct-nastro ct' + sec;
+      const righe = [];
+      for (let s = sec; s >= 1; s--) righe.push(formattaSecondiTimer(s));
+      righe.push('FINE');
+      righe.forEach(t => { const r = doc.createElement('span'); r.textContent = t; nastro.appendChild(r); });
+      finestra.appendChild(nastro);
+      if (valore) valore.after(finestra); else el.appendChild(finestra);
+    });
+    return [...secondiUsati];
+  }
+
+  function cssTimerSenzaJavascript(secondi) {
+    if (!secondi || !secondi.length) return '';
+    const n = 'html:not(.js)';
+    let css = `
+  .ct { position: relative; }
+  .ct-cb, .ct-finestra { display: none; }
+  ${n} .ct-cb { display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 2; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  ${n} .ct-cb:checked ~ .ct-fermo { display: none; }
+  ${n} .ct-cb:checked ~ .ct-finestra { display: block; height: 1.25em; line-height: 1.25em; overflow: hidden; position: relative; }
+  .ct-nastro { display: block; }
+  .ct-nastro span { display: block; height: 1.25em; line-height: 1.25em; }
+  ${n} .ct-cb:checked ~ .s-rep-unit { font-size: 0; }
+  ${n} .ct-cb:checked ~ .s-rep-unit::after { content: 'Tocca per azzerare'; font-size: 8px; }
+  ${n} .ct-cb:checked + .s-rep-label, ${n} .ct-cb:checked ~ .s-rep-value, ${n} .ct-cb:checked ~ .s-rep-unit { color: #000 !important; }
+  ${n} .ct:has(.ct-cb:checked) { background: #f59e0b; border-style: solid; border-color: #fff;
+    -webkit-animation: ctRosso 0s linear var(--ct-durata) forwards; animation: ctRosso 0s linear var(--ct-durata) forwards; }
+  @-webkit-keyframes ctRosso { to { background: #dc2626; } }
+  @keyframes ctRosso { to { background: #dc2626; } }`;
+    secondi.forEach(s => {
+      const fine = `translateY(-${(s * 1.25).toFixed(2)}em)`;
+      css += `
+  @-webkit-keyframes ct${s} { from { -webkit-transform: translateY(0); transform: translateY(0); } to { -webkit-transform: ${fine}; transform: ${fine}; } }
+  @keyframes ct${s} { from { transform: translateY(0); } to { transform: ${fine}; } }
+  ${n} .ct-cb:checked ~ .ct-finestra .ct${s} { -webkit-animation: ct${s} ${s}s steps(${s}, end) forwards; animation: ct${s} ${s}s steps(${s}, end) forwards; }`;
+    });
+    return css;
+  }
+
+  // Codice dei timer da copiare dentro la scheda scaricata (.html)
+  function codiceTimerPerExport() {
+    return [estraiSecondi, formattaSecondiTimer, sbloccaAudioTimer, bipFineTimer,
+      gestisciSchermoAcceso, aggiornaTimer, gestisciTimer].map(f => f.toString()).join('\n\n');
   }
 
   function aggiorna() {
@@ -1836,11 +2044,8 @@ function esercizioGiaPresente(nome){
       badge.innerText = 'Gestione del Dolore e del Carico';
     }
 
-    // Preserva i timer attivi prima del ridisegno svuotando solo gli intervalli obsoleti
-    for (let key in activeTimers) {
-      clearInterval(activeTimers[key].interval);
-    }
-    activeTimers = {};
+    // Il ridisegno ricrea i riquadri: fermiamo i timer in corso
+    azzeraTuttiITimer();
 
     const container = document.getElementById('sExContainer');
     container.innerHTML = '';
@@ -1864,13 +2069,13 @@ function esercizioGiaPresente(nome){
       let htmlRep = `<div class="s-rep"><span class="s-rep-label">Serie</span><span class="s-rep-value">${escapeHtml(ser)}</span></div>`;
       
       if (secRep !== null) {
-        htmlRep += `<div class="s-rep is-timer" id="timer_rep_${index}" data-original="${escapeAttr(rep)}" onclick="gestisciTimer(this, ${secRep}, this.dataset.original)"><span class="s-rep-label">Ripetizioni ⏱️</span><span class="s-rep-value">${escapeHtml(rep)}</span><span class="s-rep-unit">Clicca avvia</span></div>`;
+        htmlRep += `<div class="s-rep is-timer" id="timer_rep_${index}" data-original="${escapeAttr(rep)}" onclick="gestisciTimer(this, ${secRep}, this.dataset.original)"><span class="s-rep-label">Ripetizioni ⏱️</span><span class="s-rep-value">${escapeHtml(rep)}</span><span class="s-rep-unit">Tocca per avviare</span></div>`;
       } else {
         htmlRep += `<div class="s-rep"><span class="s-rep-label">Ripetizioni</span><span class="s-rep-value">${escapeHtml(rep)}</span></div>`;
       }
 
       if (secRec !== null) {
-        htmlRep += `<div class="s-rep is-timer" id="timer_rec_${index}" data-original="${escapeAttr(rec)}" onclick="gestisciTimer(this, ${secRec}, this.dataset.original)"><span class="s-rep-label">Recupero ⏱️</span><span class="s-rep-value">${escapeHtml(rec)}</span><span class="s-rep-unit">Clicca avvia</span></div>`;
+        htmlRep += `<div class="s-rep is-timer" id="timer_rec_${index}" data-original="${escapeAttr(rec)}" onclick="gestisciTimer(this, ${secRec}, this.dataset.original)"><span class="s-rep-label">Recupero ⏱️</span><span class="s-rep-value">${escapeHtml(rec)}</span><span class="s-rep-unit">Tocca per avviare</span></div>`;
       } else {
         htmlRep += `<div class="s-rep"><span class="s-rep-label">Recupero</span><span class="s-rep-value">${escapeHtml(rec)}</span></div>`;
       }
@@ -2017,34 +2222,16 @@ function renderDettaglioEsercizio(id){
     const nome = document.getElementById('pNome').value || 'Paziente';
     aggiorna();
     let schedaHtml = document.getElementById('scheda').outerHTML;
+    let doc_timerSecondi = [];
     // Create a temporary DOM from schedaHtml and inject only in the exported copy
     try {
       const parser = new DOMParser();
       const doc = parser.parseFromString(schedaHtml, 'text/html');
-      const esercizi = raccogliEsercizi();
-      const exNodes = doc.querySelectorAll('.s-ex');
-
-      exNodes.forEach((node, i) => {
-        try {
-          const imgUrl = esercizi[i]?.immagine;
-          const top = node.querySelector('.s-ex-top');
-          if (imgUrl && isSafeUrl(imgUrl)) {
-            if (top && !top.querySelector('.s-ex-image-link')) {
-              const a = doc.createElement('a');
-              a.className = 's-ex-image-link';
-              a.href = imgUrl;
-              a.target = '_blank';
-              a.rel = 'noopener noreferrer';
-              a.textContent = '🖼️ Immagine';
-              top.appendChild(a);
-            }
-          }
-        } catch(e) { /* ignore per-item errors */ }
-      });
+      // Nella versione digitale resta il link al video; immagini solo nella cartacea
+      doc_timerSecondi = aggiungiTimerSenzaJavascript(doc);
 
       // Replace schedaHtml with the modified copy (only for export)
       const modifiedScheda = doc.getElementById('scheda');
-      const links = modifiedScheda ? modifiedScheda.querySelectorAll('.s-ex-image-link') : [];
       if (modifiedScheda) {
         schedaHtml = modifiedScheda.outerHTML;
       }
@@ -2064,58 +2251,14 @@ function renderDettaglioEsercizio(id){
   .scheda { width: 100% !important; max-width: 480px !important; box-shadow: 0 20px 50px rgba(0,0,0,0.5) !important; margin: 0 auto; }
   .s-video-btn { background: var(--theme-bright) !important; color: white !important; font-weight: 700 !important; padding: 8px 14px !important; border-radius: 10px !important; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
   .s-avatar img { display: block !important; }
+${cssTimerSenzaJavascript(doc_timerSecondi)}
 </style>
 </head>
 <body>
   ${schedaHtml}
   <script>
-    let activeTimers = {};
-    
-    function estraiSecondi(stringa) {
-      if (!stringa) return null;
-      let pulita = stringa.trim().toLowerCase();
-      let match = pulita.match(/^(\\d+)\\s*(s|sec|”|"|“|'|″|′)$/);
-      if (match) return parseInt(match[1], 10);
-      return null;
-    }
-    
-    function gestisciTimer(element, secondiTotali, valoreOriginale) {
-      const timerKey = element.id;
-      if (activeTimers[timerKey]) {
-        clearInterval(activeTimers[timerKey].interval);
-        delete activeTimers[timerKey];
-        element.classList.remove('timer-running', 'timer-finished');
-        element.querySelector('.s-rep-value').innerText = valoreOriginale;
-        return;
-      }
-      let secondiRimanenti = secondiTotali;
-      element.classList.add('timer-running');
-      element.querySelector('.s-rep-value').innerText = secondiRimanenti + '"';
-      let interval = setInterval(() => {
-        secondiRimanenti--;
-        if (secondiRimanenti <= 0) {
-          clearInterval(interval);
-          element.classList.remove('timer-running');
-          element.classList.add('timer-finished');
-          element.querySelector('.s-rep-value').innerText = "FINE";
-          try {
-            let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            let oscillator = audioCtx.createOscillator();
-            let gainNode = audioCtx.createGain();
-            oscillator.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            oscillator.type = 'sine';
-            oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
-            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
-            oscillator.start();
-            oscillator.stop(audioCtx.currentTime + 0.3);
-          } catch(e) {}
-        } else {
-          element.querySelector('.s-rep-value').innerText = secondiRimanenti + '"';
-        }
-      }, 1000);
-      activeTimers[timerKey] = { interval: interval, valoreOriginale: valoreOriginale };
-    }
+document.documentElement.classList.add('js');
+${codiceTimerPerExport()}
   <\/script>
 </body>
 </html>`;
@@ -2146,24 +2289,44 @@ document.addEventListener('DOMContentLoaded', async function() {
       const esercizi = raccogliEsercizi();
       const exNodes = document.querySelectorAll('#sExContainer .s-ex');
       exNodes.forEach((node, i) => {
-        const imgUrl = esercizi[i]?.immagine;
-        if (imgUrl && isSafeUrl(imgUrl)) {
-          if (!node.querySelector('.s-ex-print-image')) {
-            const wrapper = document.createElement('div');
-            wrapper.className = 's-ex-print-image';
-            const img = document.createElement('img');
-            img.src = imgUrl;
-            wrapper.appendChild(img);
-            const reps = node.querySelector('.s-reps');
-            if (reps) node.insertBefore(wrapper, reps);
-            else node.appendChild(wrapper);
-          }
+        const e = esercizi[i] || {};
+        if (node.querySelector('.s-ex-print-image')) return;
+        const imgUrl = typeof immagineEsercizio === 'function' ? immagineEsercizio(e) : (isSafeUrl(e.immagine) ? e.immagine : '');
+        const video = String(e.link || '').trim();
+        const qr = isSafeUrl(video) && typeof qrDataUrl === 'function' ? qrDataUrl(video) : '';
+        if (!imgUrl && !qr) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 's-ex-print-image';
+        if (imgUrl) {
+          const foto = document.createElement('div');
+          foto.className = 's-ex-foto';
+          const img = document.createElement('img');
+          img.src = imgUrl;
+          img.alt = e.name || 'Esercizio';
+          img.onerror = () => foto.remove();
+          foto.appendChild(img);
+          wrapper.appendChild(foto);
         }
+        if (qr) {
+          const box = document.createElement('div');
+          box.className = 's-ex-qr';
+          const img = document.createElement('img');
+          img.src = qr;
+          img.alt = 'QR code del video';
+          box.appendChild(img);
+          box.appendChild(document.createTextNode('Inquadra per il video'));
+          wrapper.appendChild(box);
+        }
+        const reps = node.querySelector('.s-reps');
+        if (reps) node.insertBefore(wrapper, reps);
+        else node.appendChild(wrapper);
       });
     } catch(e) { console.error(e); }
   }
 
   function removePrintImages() {
+    // Nell'anteprima cartacea immagini e QR restano visibili anche dopo la stampa
+    if (document.getElementById('scheda').classList.contains('anteprima-cartacea')) return;
     document.querySelectorAll('.s-ex-print-image').forEach(el => el.remove());
   }
 
@@ -2180,6 +2343,11 @@ document.addEventListener('DOMContentLoaded', async function() {
   window.addPrintImages = addPrintImages;
   window.removePrintImages = removePrintImages;
   window._isPrinting = false;
+
+  if (document.documentElement.classList.contains('modo-paziente')) {
+    await avviaModoPaziente();
+    return;
+  }
 
   await cercaEserciziNotion();
 
@@ -2265,6 +2433,20 @@ document.addEventListener('DOMContentLoaded', async function() {
         <div class="arch-list" id="archList"></div>
       </div>
       <div class="arch-right" id="archDetail"></div>
+    </div>
+  </div>
+</div>
+<div class="link-modal" id="linkModal" onclick="if(event.target===this) chiudiLinkModal()">
+  <div class="link-dialog">
+    <h3>Invia la scheda come link</h3>
+    <p>Il paziente apre il link e vede la scheda nel browser, con video e timer funzionanti anche su iPhone. I dati della scheda sono dentro il link stesso: non vengono salvati su nessun server.</p>
+    <input type="text" id="linkSchedaInput" readonly onclick="this.select()">
+    <div class="link-actions">
+      <a id="linkWhatsapp" class="primario" href="#" target="_blank" rel="noopener noreferrer">Apri WhatsApp con il messaggio</a>
+      <button onclick="copiaLinkScheda()">Copia link</button>
+      <a id="linkAnteprima" href="#" target="_blank" rel="noopener noreferrer">Prova la scheda</a>
+      <button onclick="chiudiLinkModal(); esportaWhatsApp()">Scarica file .html</button>
+      <button class="secondario-chiudi" onclick="chiudiLinkModal()">Chiudi</button>
     </div>
   </div>
 </div>
@@ -2716,6 +2898,170 @@ document.addEventListener('DOMContentLoaded', async function() {
   document.addEventListener('DOMContentLoaded', () => {
     ultimoSnapshot = archSnapshot();
     aggiornaStatoArchivio();
+  });
+</script>
+<script id="schedaDigitaleScript">
+  /* ══════════════════════════════════════════════
+     SCHEDA DIGITALE (LINK) E CARTACEA (IMMAGINE + QR)
+     ══════════════════════════════════════════════ */
+  const LINK_PREFISSO = '#s=';
+
+  /* ── Immagini e QR ── */
+  function idVideoYoutube(url) {
+    const u = String(url || '').trim();
+    const m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+
+  // Immagine dell'esercizio: quella di Notion se c'è, altrimenti la copertina del video YouTube
+  function immagineEsercizio(e) {
+    if (e && e.immagine && isSafeUrl(e.immagine)) return e.immagine;
+    const id = idVideoYoutube(e && e.link);
+    return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
+  }
+
+  function qrDataUrl(testo) {
+    try {
+      if (typeof qrcode !== 'function' || !testo) return '';
+      const q = qrcode(0, 'M');
+      q.addData(testo);
+      q.make();
+      return q.createDataURL(4, 2);
+    } catch (e) { return ''; }
+  }
+
+  /* ── Codifica della scheda dentro il link ──
+     I dati stanno dopo il "#": il browser non li manda a nessun server. */
+  function b64urlDaByte(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function byteDaB64url(testo) {
+    const b64 = testo.replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  // Compressione fatta con una libreria inclusa nel sito (fflate), così il link
+  // si apre anche su iPhone con iOS meno recenti, senza funzioni speciali del browser.
+  async function comprimiTesto(testo) {
+    const dati = new TextEncoder().encode(testo);
+    if (window.fflate) return 'z' + b64urlDaByte(fflate.zlibSync(dati, { level: 9 }));
+    if (window.CompressionStream) {
+      try {
+        const stream = new Blob([dati]).stream().pipeThrough(new CompressionStream('deflate'));
+        return 'z' + b64urlDaByte(new Uint8Array(await new Response(stream).arrayBuffer()));
+      } catch (e) {}
+    }
+    return 'j' + b64urlDaByte(dati);
+  }
+
+  async function decomprimiTesto(codice) {
+    const tipo = codice.charAt(0);
+    const bytes = byteDaB64url(codice.slice(1));
+    if (tipo === 'z') {
+      if (window.fflate) return new TextDecoder().decode(fflate.unzlibSync(bytes));
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+      return await new Response(stream).text();
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
+  // I link alle immagini caricate su Notion scadono dopo un'ora: non li mettiamo nel link
+  function immagineDurevole(url) {
+    return url && isSafeUrl(url) && !/X-Amz-|amazonaws\.com|secure\.notion-static/i.test(url) ? url : '';
+  }
+
+  function statoPerLink() {
+    const s = statoScheda();
+    return {
+      v: 1, n: s.nome, d: s.diagnosi, t: s.data, c: s.categoria, g: s.note,
+      e: s.esercizi.map(e => [e.name, e.ser, e.rep, e.rec, e.link, e.note, immagineDurevole(e.immagine)])
+    };
+  }
+
+  function statoDaLink(p) {
+    return {
+      nome: p.n || '', diagnosi: p.d || '', data: p.t || '', categoria: p.c || 'rehab', note: p.g || '',
+      esercizi: (p.e || []).map(a => ({ name: a[0], ser: a[1], rep: a[2], rec: a[3], link: a[4], note: a[5], immagine: a[6] }))
+    };
+  }
+
+  async function creaLinkScheda() {
+    const codice = await comprimiTesto(JSON.stringify(statoPerLink()));
+    return window.location.origin + window.location.pathname + LINK_PREFISSO + codice;
+  }
+
+  /* ── Finestra "Invia link" ── */
+  async function inviaLinkScheda() {
+    aggiorna();
+    if (!raccogliEsercizi().length) { archToast('Aggiungi almeno un esercizio prima di inviare la scheda.', true); return; }
+    const url = await creaLinkScheda();
+    const nome = document.getElementById('pNome').value.trim().split(/\s+/)[0] || '';
+    const messaggio = `Ciao${nome ? ' ' + nome : ''}, ecco la tua scheda esercizi.\nTocca il link per aprirla, poi tocca i riquadri arancioni per avviare i timer:\n\n${url}`;
+    document.getElementById('linkSchedaInput').value = url;
+    document.getElementById('linkWhatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(messaggio);
+    document.getElementById('linkAnteprima').href = url;
+    document.getElementById('linkModal').classList.add('open');
+    window._messaggioLink = messaggio;
+  }
+
+  async function copiaLinkScheda() {
+    const input = document.getElementById('linkSchedaInput');
+    try { await navigator.clipboard.writeText(input.value); }
+    catch (e) { input.select(); document.execCommand('copy'); }
+    archToast('Link copiato: puoi incollarlo in WhatsApp, SMS o email.');
+  }
+
+  function chiudiLinkModal() { document.getElementById('linkModal').classList.remove('open'); }
+
+  /* ── Anteprima digitale / cartacea ── */
+  let modoAnteprima = 'digitale';
+  function setModoAnteprima(modo) {
+    modoAnteprima = modo;
+    document.querySelectorAll('.modo-switch button').forEach(b => b.classList.toggle('active', b.dataset.modo === modo));
+    document.getElementById('scheda').classList.toggle('anteprima-cartacea', modo === 'cartacea');
+    aggiorna();
+  }
+
+  const _aggiornaPrimaDigitale = aggiorna;
+  aggiorna = function () {
+    _aggiornaPrimaDigitale();
+    if (modoAnteprima === 'cartacea' && typeof window.addPrintImages === 'function') window.addPrintImages();
+  };
+
+  /* ── Scheda aperta dal paziente tramite link ── */
+  async function avviaModoPaziente() {
+    try {
+      const codice = decodeURIComponent(window.location.hash.slice(LINK_PREFISSO.length)).replace(/[^A-Za-z0-9_-]/g, '');
+      const stato = statoDaLink(JSON.parse(await decomprimiTesto(codice)));
+      applicaStatoScheda(stato);
+      if (stato.nome) document.title = 'Scheda esercizi – ' + stato.nome;
+    } catch (e) {
+      console.error(e);
+      document.getElementById('sExContainer').innerHTML =
+        '<div class="scheda-errore">Non riesco ad aprire la scheda da questo link: probabilmente è stato copiato solo in parte. Chiedi al fisioterapista di inviartelo di nuovo.</div>';
+    }
+    // Sul telefono del paziente non c'è niente da salvare
+    ultimoSnapshot = archSnapshot();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') chiudiLinkModal();
+  });
+
+  // Link della scheda incollato nella stessa scheda del browser dove è aperto
+  // il gestionale: cambia solo la parte dopo "#", quindi ricarichiamo la pagina
+  // per mostrare la scheda del paziente invece dell'editor.
+  window.addEventListener('hashchange', () => {
+    const conScheda = window.location.hash.indexOf(LINK_PREFISSO) === 0;
+    if (conScheda !== document.documentElement.classList.contains('modo-paziente')) {
+      window.location.reload();
+    }
   });
 </script>
 </body>
