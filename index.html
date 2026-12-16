@@ -971,6 +971,85 @@
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<style id="archivioStyle">
+  /* ── ARCHIVIO PAZIENTI ── */
+  .btn-archivio, .btn-salva-scheda {
+    border: none; border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; gap: 7px; font-family: inherit; transition: all 0.2s;
+  }
+  .btn-archivio { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.15); }
+  .btn-archivio:hover { background: rgba(255,255,255,0.14); }
+  .btn-salva-scheda { background: #2563c7; color: #fff; box-shadow: 0 4px 14px rgba(37,99,199,0.4); }
+  .btn-salva-scheda:hover { background: #1d4fa3; transform: translateY(-1px); }
+  .arch-status {
+    display: flex; align-items: center; gap: 8px; margin-left: 18px; padding: 6px 12px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 999px;
+    font-size: 11px; color: rgba(255,255,255,0.7); max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .arch-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex: none; }
+  .arch-status.dirty .arch-dot { background: #f59e0b; }
+  .arch-status strong { color: #fff; font-weight: 700; }
+
+  .arch-modal { position: fixed; inset: 0; z-index: 500; display: none; align-items: center; justify-content: center;
+    background: rgba(2,6,15,0.72); backdrop-filter: blur(3px); padding: 24px; }
+  .arch-modal.open { display: flex; }
+  .arch-dialog { background: var(--sidebar); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+    width: min(1000px, 100%); height: min(680px, 100%); display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+  .arch-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .arch-head h2 { font-size: 16px; font-weight: 800; }
+  .arch-head-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .arch-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .arch-btn { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); color: #fff;
+    border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; }
+  .arch-btn:hover { background: rgba(255,255,255,0.14); }
+  .arch-btn.primary { background: #2563c7; border-color: #2563c7; }
+  .arch-btn.primary:hover { background: #1d4fa3; }
+  .arch-btn.danger { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); color: #f87171; }
+  .arch-btn.danger:hover { background: rgba(239,68,68,0.18); }
+  .arch-btn.close { font-size: 16px; line-height: 1; padding: 6px 10px; }
+  .arch-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px 1fr; }
+  .arch-left { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+  .arch-search { padding: 12px; border-bottom: 1px solid var(--border); }
+  .arch-search input { width: 100%; height: 38px; background: var(--input-bg); border: 1px solid var(--input-border);
+    border-radius: 10px; padding: 0 12px; font-size: 13px; color: #fff; font-family: inherit; outline: none; }
+  .arch-list { overflow-y: auto; flex: 1; padding: 8px; }
+  .arch-paz { padding: 10px 12px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; margin-bottom: 4px; }
+  .arch-paz:hover { background: rgba(255,255,255,0.05); }
+  .arch-paz.active { background: rgba(37,99,199,0.16); border-color: rgba(37,99,199,0.5); }
+  .arch-paz-name { font-size: 13px; font-weight: 700; }
+  .arch-paz-meta { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+  .arch-right { overflow-y: auto; padding: 16px 20px; min-height: 0; }
+  .arch-empty { color: rgba(255,255,255,0.4); font-size: 13px; padding: 24px 8px; text-align: center; line-height: 1.6; }
+  .arch-paz-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .arch-paz-title { font-size: 18px; font-weight: 800; }
+  .arch-scheda { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+  .arch-scheda.current { border-color: rgba(16,185,129,0.6); background: rgba(16,185,129,0.07); }
+  .arch-scheda-date { font-size: 14px; font-weight: 800; }
+  .arch-scheda-diag { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+  .arch-scheda-meta { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+  .arch-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .arch-tag.rehab { background: rgba(37,99,199,0.25); color: #93c5fd; }
+  .arch-tag.sport { background: rgba(22,163,74,0.25); color: #86efac; }
+  .arch-tag.pain { background: rgba(140,118,101,0.35); color: #e6d5c3; }
+  .arch-tag.open { background: rgba(16,185,129,0.25); color: #6ee7b7; }
+  .arch-scheda-actions { display: flex; gap: 6px; flex: none; }
+  .arch-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: #10b981; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    z-index: 600; transition: all .25s; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+  .arch-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .arch-toast.error { background: #dc2626; }
+  @media (max-width: 760px) {
+    .arch-body { grid-template-columns: 1fr; grid-template-rows: 220px 1fr; }
+    .arch-left { border-right: none; border-bottom: 1px solid var(--border); }
+    .arch-status { display: none; }
+  }
+  @media print {
+    .arch-modal, .arch-toast, .arch-status { display: none !important; }
+  }
+</style>
 </head>
 <body>
 
@@ -981,8 +1060,17 @@
       <div class="topbar-title">Generatore Schede Esercizi</div>
       <div class="topbar-sub">Michele Buffoli · Fisioterapista OMPT</div>
     </div>
+    <div class="arch-status" id="archStatus" title="Stato della scheda aperta"><span class="arch-dot"></span><span id="archStatusText">Nuova scheda</span></div>
   </div>
   <div class="actions-container">
+    <button class="btn-archivio" onclick="apriArchivio()" title="Pazienti e schede salvate">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+      Archivio
+    </button>
+    <button class="btn-salva-scheda" onclick="salvaSchedaInArchivio()" title="Salva la scheda nell'archivio del paziente">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+      Salva scheda
+    </button>
     <button class="btn-save-base" onclick="salvaBase()" title="Salva file con gli esercizi attuali come nuova base riutilizzabile">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
       Salva come Base
@@ -2175,6 +2263,481 @@ document.addEventListener('DOMContentLoaded', async function() {
   }
 
   aggiorna();
+</script>
+<div class="arch-modal" id="archModal" onclick="if(event.target===this) chiudiArchivio()">
+  <div class="arch-dialog" role="dialog" aria-label="Archivio pazienti">
+    <div class="arch-head">
+      <div>
+        <h2>Archivio pazienti</h2>
+        <div class="arch-head-sub">Salvato in questo browser. Esporta un backup ogni tanto.</div>
+      </div>
+      <div class="arch-head-actions">
+        <button class="arch-btn primary" onclick="nuovaScheda()">+ Nuova scheda vuota</button>
+        <button class="arch-btn" onclick="salvaSchedaInArchivio(true)" title="Salva la scheda aperta come nuova scheda, senza toccare quella originale">Salva aperta come copia</button>
+        <button class="arch-btn" onclick="esportaArchivio()">Esporta backup</button>
+        <button class="arch-btn" onclick="document.getElementById('archImportFile').click()">Importa backup</button>
+        <input type="file" id="archImportFile" accept=".json,application/json" style="display:none" onchange="importaArchivio(this)">
+        <button class="arch-btn close" onclick="chiudiArchivio()" title="Chiudi">✕</button>
+      </div>
+    </div>
+    <div class="arch-body">
+      <div class="arch-left">
+        <div class="arch-search"><input type="text" id="archSearch" placeholder="Cerca paziente o diagnosi..." oninput="renderArchivio()"></div>
+        <div class="arch-list" id="archList"></div>
+      </div>
+      <div class="arch-right" id="archDetail"></div>
+    </div>
+  </div>
+</div>
+<div class="arch-toast" id="archToast"></div>
+<script id="archivioScript">
+  /* ══════════════════════════════════════════════
+     ARCHIVIO PAZIENTI E STORICO SCHEDE
+     Salvataggio nel browser (localStorage).
+     ══════════════════════════════════════════════ */
+  const ARCH_KEY = 'mb_archivio_pazienti_v1';
+  let schedaCorrente = { pazienteId: null, schedaId: null };
+  let ultimoSnapshot = null;
+  let archPazienteSelezionato = null;
+
+  const ARCH_CAT_LABEL = { rehab: 'Riabilitazione', sport: 'Performance', pain: 'Dolore' };
+
+  function archLeggi() {
+    try {
+      const d = JSON.parse(localStorage.getItem(ARCH_KEY));
+      if (d && Array.isArray(d.pazienti)) return d;
+    } catch (e) {}
+    return { versione: 1, pazienti: [] };
+  }
+
+  function archScrivi(d) {
+    try {
+      localStorage.setItem(ARCH_KEY, JSON.stringify(d));
+      return true;
+    } catch (e) {
+      archToast('Salvataggio non riuscito: spazio del browser pieno o bloccato.', true);
+      console.error(e);
+      return false;
+    }
+  }
+
+  function archId(prefisso) {
+    return prefisso + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function archNorm(s) {
+    return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  function archOggiIso() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function archDataOra(ts) {
+    if (!ts) return '';
+    return new Date(ts).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function archToast(msg, errore = false) {
+    const t = document.getElementById('archToast');
+    t.textContent = msg;
+    t.classList.toggle('error', !!errore);
+    t.classList.add('show');
+    clearTimeout(archToast._t);
+    archToast._t = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  /* ── Stato della scheda aperta ── */
+  function statoScheda() {
+    return {
+      nome: document.getElementById('pNome').value.trim(),
+      diagnosi: document.getElementById('pDiagnosi').value.trim(),
+      data: document.getElementById('pData').value,
+      categoria: currentCategory,
+      note: document.getElementById('noteGenerali').value,
+      esercizi: raccogliEsercizi()
+    };
+  }
+
+  function archSnapshot() { return JSON.stringify(statoScheda()); }
+  function schedaModificata() { return archSnapshot() !== ultimoSnapshot; }
+
+  function applicaStatoScheda(s) {
+    document.getElementById('pNome').value = s.nome || '';
+    document.getElementById('pDiagnosi').value = s.diagnosi || '';
+    document.getElementById('pData').value = s.data || archOggiIso();
+    document.getElementById('noteGenerali').value = s.note || '';
+
+    const lista = document.getElementById('exList');
+    lista.innerHTML = '';
+    exCount = 0;
+    (s.esercizi || []).forEach(e => {
+      // I link alle immagini caricate su Notion scadono dopo circa un'ora:
+      // se l'esercizio è ancora nella libreria, usiamo il link aggiornato.
+      const daLibreria = (typeof allExercises !== 'undefined' ? allExercises : [])
+        .find(x => archNorm(x.nome) === archNorm(e.name));
+      const immagine = (daLibreria && daLibreria.immagine) || e.immagine || '';
+      aggiungiEsercizioStrutturato(e.name || '', e.ser || '', e.rep || '', e.rec || '', e.link || '', e.note || '', immagine);
+    });
+
+    const cat = ['rehab', 'sport', 'pain'].includes(s.categoria) ? s.categoria : 'rehab';
+    setCategoria(cat, document.getElementById('cat_' + cat));
+    rinumeraEsercizi();
+    if (typeof applicaFiltri === 'function' && allExercises.length) applicaFiltri();
+  }
+
+  function confermaSeModificata() {
+    if (!schedaModificata()) return true;
+    return confirm('La scheda aperta ha modifiche non salvate.\nSe continui andranno perse. Continuare?');
+  }
+
+  /* ── Indicatore in alto ── */
+  function aggiornaStatoArchivio() {
+    const box = document.getElementById('archStatus');
+    const txt = document.getElementById('archStatusText');
+    if (!box || !txt) return;
+    const modificata = schedaModificata();
+    const nome = document.getElementById('pNome').value.trim();
+    let testo;
+    if (schedaCorrente.schedaId) {
+      testo = `<strong>${escapeHtml(nome || 'Senza nome')}</strong> · scheda del ${formattaDataIt(document.getElementById('pData').value)}` +
+        (modificata ? ' · modifiche non salvate' : ' · salvata');
+    } else {
+      testo = '<strong>Nuova scheda</strong>' + (nome ? ' per ' + escapeHtml(nome) : '') + (modificata ? ' · non salvata' : '');
+    }
+    txt.innerHTML = testo;
+    box.classList.toggle('dirty', modificata);
+  }
+
+  // Ogni modifica passa da aggiorna(): lo estendiamo per aggiornare l'indicatore
+  const _aggiornaOriginale = aggiorna;
+  aggiorna = function () {
+    _aggiornaOriginale();
+    aggiornaStatoArchivio();
+  };
+
+  /* ── Salvataggio ── */
+  function salvaSchedaInArchivio(comeCopia = false) {
+    aggiorna();
+    const stato = statoScheda();
+    if (!stato.nome) {
+      archToast('Inserisci nome e cognome del paziente prima di salvare.', true);
+      document.getElementById('pNome').focus();
+      return;
+    }
+
+    const d = archLeggi();
+    let paz = d.pazienti.find(p => archNorm(p.nome) === archNorm(stato.nome));
+    const ora = Date.now();
+    if (!paz) {
+      paz = { id: archId('paz'), nome: stato.nome, creatoIl: ora, aggiornatoIl: ora, schede: [] };
+      d.pazienti.push(paz);
+    }
+
+    let scheda = null;
+    if (!comeCopia && schedaCorrente.schedaId && schedaCorrente.pazienteId === paz.id) {
+      scheda = paz.schede.find(s => s.id === schedaCorrente.schedaId) || null;
+    }
+
+    const datiScheda = {
+      diagnosi: stato.diagnosi,
+      data: stato.data,
+      categoria: stato.categoria,
+      note: stato.note,
+      esercizi: stato.esercizi,
+      aggiornataIl: ora
+    };
+
+    let messaggio;
+    if (scheda) {
+      Object.assign(scheda, datiScheda);
+      messaggio = 'Scheda aggiornata nell\'archivio di ' + paz.nome + '.';
+    } else {
+      scheda = Object.assign({ id: archId('sch'), creataIl: ora }, datiScheda);
+      paz.schede.push(scheda);
+      messaggio = schedaCorrente.schedaId && schedaCorrente.pazienteId !== paz.id
+        ? 'Salvata come nuova scheda di ' + paz.nome + ' (nome paziente cambiato).'
+        : 'Nuova scheda salvata per ' + paz.nome + '.';
+      if (comeCopia) messaggio = 'Copia salvata come nuova scheda di ' + paz.nome + '.';
+    }
+    paz.aggiornatoIl = ora;
+
+    if (!archScrivi(d)) return;
+    schedaCorrente = { pazienteId: paz.id, schedaId: scheda.id };
+    archPazienteSelezionato = paz.id;
+    ultimoSnapshot = archSnapshot();
+    aggiornaStatoArchivio();
+    if (document.getElementById('archModal').classList.contains('open')) renderArchivio();
+    archToast(messaggio);
+  }
+
+  /* ── Aprire, duplicare, nuova scheda ── */
+  function apriSchedaArchivio(pazId, schedaId, duplica = false) {
+    const d = archLeggi();
+    const paz = d.pazienti.find(p => p.id === pazId);
+    const scheda = paz && paz.schede.find(s => s.id === schedaId);
+    if (!scheda) { archToast('Scheda non trovata.', true); return; }
+    if (!confermaSeModificata()) return;
+
+    const stato = Object.assign({}, scheda, { nome: paz.nome });
+    if (duplica) stato.data = archOggiIso();
+    applicaStatoScheda(stato);
+
+    if (duplica) {
+      schedaCorrente = { pazienteId: paz.id, schedaId: null };
+      ultimoSnapshot = null; // la copia non è ancora salvata
+      archToast('Copia aperta con data di oggi. Modificala e premi "Salva scheda".');
+    } else {
+      schedaCorrente = { pazienteId: paz.id, schedaId: scheda.id };
+      ultimoSnapshot = archSnapshot();
+      archToast('Scheda aperta: ' + paz.nome + ', ' + formattaDataIt(scheda.data) + '.');
+    }
+    aggiornaStatoArchivio();
+    chiudiArchivio();
+  }
+
+  function nuovaScheda(pazId = null) {
+    if (!confermaSeModificata()) return;
+    let nome = '';
+    if (pazId) {
+      const paz = archLeggi().pazienti.find(p => p.id === pazId);
+      nome = paz ? paz.nome : '';
+    }
+    applicaStatoScheda({ nome, diagnosi: '', data: archOggiIso(), categoria: 'rehab', note: '', esercizi: [] });
+    schedaCorrente = { pazienteId: pazId, schedaId: null };
+    ultimoSnapshot = archSnapshot();
+    aggiornaStatoArchivio();
+    chiudiArchivio();
+  }
+
+  /* ── Eliminare, rinominare ── */
+  function eliminaSchedaArchivio(pazId, schedaId) {
+    const d = archLeggi();
+    const paz = d.pazienti.find(p => p.id === pazId);
+    if (!paz) return;
+    const scheda = paz.schede.find(s => s.id === schedaId);
+    if (!scheda) return;
+    if (!confirm(`Eliminare la scheda del ${formattaDataIt(scheda.data)} di ${paz.nome}?\nL'operazione non si può annullare.`)) return;
+    paz.schede = paz.schede.filter(s => s.id !== schedaId);
+    if (!archScrivi(d)) return;
+    if (schedaCorrente.schedaId === schedaId) {
+      schedaCorrente = { pazienteId: paz.id, schedaId: null };
+      ultimoSnapshot = null;
+      aggiornaStatoArchivio();
+    }
+    renderArchivio();
+    archToast('Scheda eliminata.');
+  }
+
+  function eliminaPazienteArchivio(pazId) {
+    const d = archLeggi();
+    const paz = d.pazienti.find(p => p.id === pazId);
+    if (!paz) return;
+    if (!confirm(`Eliminare ${paz.nome} e tutte le sue ${paz.schede.length} schede?\nL'operazione non si può annullare.`)) return;
+    d.pazienti = d.pazienti.filter(p => p.id !== pazId);
+    if (!archScrivi(d)) return;
+    if (schedaCorrente.pazienteId === pazId) {
+      schedaCorrente = { pazienteId: null, schedaId: null };
+      ultimoSnapshot = null;
+      aggiornaStatoArchivio();
+    }
+    archPazienteSelezionato = null;
+    renderArchivio();
+    archToast('Paziente eliminato.');
+  }
+
+  function rinominaPazienteArchivio(pazId) {
+    const d = archLeggi();
+    const paz = d.pazienti.find(p => p.id === pazId);
+    if (!paz) return;
+    const nuovo = (prompt('Nuovo nome e cognome del paziente:', paz.nome) || '').trim();
+    if (!nuovo || nuovo === paz.nome) return;
+    const altro = d.pazienti.find(p => p.id !== pazId && archNorm(p.nome) === archNorm(nuovo));
+    if (altro) { archToast('Esiste già un paziente con questo nome.', true); return; }
+    paz.nome = nuovo;
+    paz.aggiornatoIl = Date.now();
+    if (!archScrivi(d)) return;
+    if (schedaCorrente.pazienteId === pazId) {
+      const eraSalvata = !schedaModificata();
+      document.getElementById('pNome').value = nuovo;
+      aggiorna();
+      if (eraSalvata) ultimoSnapshot = archSnapshot();
+      aggiornaStatoArchivio();
+    }
+    renderArchivio();
+  }
+
+  /* ── Finestra archivio ── */
+  function apriArchivio() {
+    if (!archPazienteSelezionato && schedaCorrente.pazienteId) archPazienteSelezionato = schedaCorrente.pazienteId;
+    document.getElementById('archModal').classList.add('open');
+    renderArchivio();
+    setTimeout(() => document.getElementById('archSearch').focus(), 50);
+  }
+
+  function chiudiArchivio() {
+    document.getElementById('archModal').classList.remove('open');
+  }
+
+  function selezionaPazienteArchivio(pazId) {
+    archPazienteSelezionato = pazId;
+    renderArchivio();
+  }
+
+  function ordinaSchede(schede) {
+    return [...schede].sort((a, b) =>
+      String(b.data || '').localeCompare(String(a.data || '')) || (b.aggiornataIl || 0) - (a.aggiornataIl || 0));
+  }
+
+  function renderArchivio() {
+    const d = archLeggi();
+    const filtro = archNorm(document.getElementById('archSearch').value);
+    const listaEl = document.getElementById('archList');
+    const dettEl = document.getElementById('archDetail');
+
+    let pazienti = [...d.pazienti].sort((a, b) => (b.aggiornatoIl || 0) - (a.aggiornatoIl || 0));
+    if (filtro) {
+      pazienti = pazienti.filter(p =>
+        archNorm(p.nome).includes(filtro) || p.schede.some(s => archNorm(s.diagnosi).includes(filtro)));
+    }
+
+    if (!d.pazienti.length) {
+      listaEl.innerHTML = '<div class="arch-empty">Nessun paziente salvato.<br>Compila una scheda e premi <strong>Salva scheda</strong>.</div>';
+    } else if (!pazienti.length) {
+      listaEl.innerHTML = '<div class="arch-empty">Nessun paziente trovato.</div>';
+    } else {
+      listaEl.innerHTML = pazienti.map(p => {
+        const ultima = ordinaSchede(p.schede)[0];
+        const meta = p.schede.length + (p.schede.length === 1 ? ' scheda' : ' schede') +
+          (ultima ? ' · ultima ' + formattaDataIt(ultima.data) : '');
+        return `<div class="arch-paz ${p.id === archPazienteSelezionato ? 'active' : ''}" onclick="selezionaPazienteArchivio('${p.id}')">
+          <div class="arch-paz-name">${escapeHtml(p.nome)}</div>
+          <div class="arch-paz-meta">${escapeHtml(meta)}</div>
+        </div>`;
+      }).join('');
+    }
+
+    const paz = d.pazienti.find(p => p.id === archPazienteSelezionato);
+    if (!paz) {
+      dettEl.innerHTML = '<div class="arch-empty">Seleziona un paziente per vedere lo storico delle schede.</div>';
+      return;
+    }
+
+    const schede = ordinaSchede(paz.schede);
+    const righe = schede.length ? schede.map(s => {
+      const aperta = schedaCorrente.schedaId === s.id;
+      const n = (s.esercizi || []).length;
+      return `<div class="arch-scheda ${aperta ? 'current' : ''}">
+        <div>
+          <div class="arch-scheda-date">${formattaDataIt(s.data)}
+            <span class="arch-tag ${escapeAttr(s.categoria)}">${escapeHtml(ARCH_CAT_LABEL[s.categoria] || s.categoria || '')}</span>
+            ${aperta ? '<span class="arch-tag open">aperta</span>' : ''}
+          </div>
+          <div class="arch-scheda-diag">${escapeHtml(s.diagnosi || 'Diagnosi non indicata')}</div>
+          <div class="arch-scheda-meta">${n} ${n === 1 ? 'esercizio' : 'esercizi'} · modificata il ${archDataOra(s.aggiornataIl)}</div>
+        </div>
+        <div class="arch-scheda-actions">
+          <button class="arch-btn primary" onclick="apriSchedaArchivio('${paz.id}','${s.id}')" title="Apri per vedere, stampare o modificare">Apri</button>
+          <button class="arch-btn" onclick="apriSchedaArchivio('${paz.id}','${s.id}', true)" title="Apri una copia con la data di oggi">Duplica</button>
+          <button class="arch-btn danger" onclick="eliminaSchedaArchivio('${paz.id}','${s.id}')" title="Elimina scheda">🗑</button>
+        </div>
+      </div>`;
+    }).join('') : '<div class="arch-empty">Nessuna scheda per questo paziente.</div>';
+
+    dettEl.innerHTML = `
+      <div class="arch-paz-head">
+        <div>
+          <div class="arch-paz-title">${escapeHtml(paz.nome)}</div>
+          <div class="arch-paz-meta">In archivio dal ${archDataOra(paz.creatoIl)}</div>
+        </div>
+        <div class="arch-head-actions">
+          <button class="arch-btn primary" onclick="nuovaScheda('${paz.id}')">+ Nuova scheda</button>
+          <button class="arch-btn" onclick="rinominaPazienteArchivio('${paz.id}')">Rinomina</button>
+          <button class="arch-btn danger" onclick="eliminaPazienteArchivio('${paz.id}')">Elimina paziente</button>
+        </div>
+      </div>
+      ${righe}`;
+  }
+
+  /* ── Backup ── */
+  function esportaArchivio() {
+    const d = archLeggi();
+    d.esportatoIl = new Date().toISOString();
+    const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Archivio_Pazienti_${archOggiIso()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    archToast('Backup scaricato.');
+  }
+
+  function importaArchivio(input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      let dati;
+      try { dati = JSON.parse(reader.result); } catch (e) { dati = null; }
+      if (!dati || !Array.isArray(dati.pazienti)) { archToast('File non valido: non è un backup dell\'archivio.', true); return; }
+
+      const d = archLeggi();
+      let nuoviPaz = 0, nuoveSchede = 0, aggiornate = 0;
+      dati.pazienti.forEach(pi => {
+        if (!pi || !pi.nome || !Array.isArray(pi.schede)) return;
+        let paz = d.pazienti.find(p => p.id === pi.id) || d.pazienti.find(p => archNorm(p.nome) === archNorm(pi.nome));
+        if (!paz) {
+          paz = { id: pi.id || archId('paz'), nome: pi.nome, creatoIl: pi.creatoIl || Date.now(), aggiornatoIl: pi.aggiornatoIl || Date.now(), schede: [] };
+          d.pazienti.push(paz);
+          nuoviPaz++;
+        }
+        pi.schede.forEach(si => {
+          if (!si) return;
+          const esistente = paz.schede.find(s => s.id === si.id);
+          if (!esistente) { paz.schede.push(Object.assign({}, si, { id: si.id || archId('sch') })); nuoveSchede++; }
+          else if ((si.aggiornataIl || 0) > (esistente.aggiornataIl || 0)) { Object.assign(esistente, si); aggiornate++; }
+        });
+        paz.aggiornatoIl = Math.max(paz.aggiornatoIl || 0, pi.aggiornatoIl || 0);
+      });
+      if (!archScrivi(d)) return;
+      renderArchivio();
+      archToast(`Importati: ${nuoviPaz} pazienti nuovi, ${nuoveSchede} schede nuove, ${aggiornate} aggiornate.`);
+    };
+    reader.readAsText(file);
+  }
+
+  /* ── Integrazioni con le funzioni esistenti ── */
+  // "Salva come Base" copia l'intera pagina: chiudiamo e svuotiamo l'archivio prima
+  const _salvaBaseOriginale = salvaBase;
+  salvaBase = function () {
+    chiudiArchivio();
+    document.getElementById('archList').innerHTML = '';
+    document.getElementById('archDetail').innerHTML = '';
+    document.getElementById('archSearch').value = '';
+    _salvaBaseOriginale();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.getElementById('archModal').classList.contains('open')) chiudiArchivio();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      salvaSchedaInArchivio();
+    }
+  });
+
+  window.addEventListener('beforeunload', e => {
+    if (schedaModificata()) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  // Stato iniziale: quello che c'è nella pagina all'apertura conta come "non modificato"
+  ultimoSnapshot = archSnapshot();
+  aggiornaStatoArchivio();
+  document.addEventListener('DOMContentLoaded', () => {
+    ultimoSnapshot = archSnapshot();
+    aggiornaStatoArchivio();
+  });
 </script>
 </body>
 </html>
