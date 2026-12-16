@@ -1108,7 +1108,7 @@
 
 </div>
     
-        <div class="notion-status" id="notionStatus">Collega un endpoint sicuro per leggere Exercise Database senza esporre token Notion.</div>
+        <div class="notion-status" id="notionStatus">Caricamento libreria esercizi...</div>
         <div class="results-label">Risultati</div>
         <div class="notion-results" id="notionResults"></div>
         <div id="exerciseDetail" class="exercise-detail-empty">
@@ -1341,19 +1341,6 @@
     return window.location.origin + "/api/exercises";
 }
 
-  function salvaEndpointNotion() {
-    try {
-      localStorage.setItem('mb_notion_endpoint', endpointNotion());
-    } catch(e) {}
-  }
-
-  function caricaEndpointNotion() {
-    try {
-      const saved = localStorage.getItem('mb_notion_endpoint');
-      if (saved) document.getElementById('notionEndpoint').value = saved;
-    } catch(e) {}
-  }
-
   function parametriRicercaNotion() {
     return {
       q: document.getElementById('notionSearch').value.trim(),
@@ -1371,17 +1358,12 @@
 
   async function cercaEserciziNotion() {
     const endpoint = endpointNotion();
-    if (!endpoint) {
-      setNotionStatus('Inserisci prima l endpoint sicuro della tua integrazione Notion.', true);
-      return;
-    }
 
     setNotionStatus('Ricerca in corso su Exercise Database...');
     document.getElementById('notionResults').innerHTML = '';
 
     try {
       const url = new URL(endpoint);
-      salvaEndpointNotion();
       const params = parametriRicercaNotion();
       Object.entries(params).forEach(([key, value]) => {
         if (value) url.searchParams.set(key, value);
@@ -1397,8 +1379,8 @@
         if (single) console.log({ nome: single.nome, immagine: single.immagine });
       } catch(e) {}
       allExercises = [...notionCache];
-      renderRisultati();
-      setNotionStatus(notionCache.length ? `${notionCache.length} risultati.` : 'Nessun esercizio trovato con questi filtri.');
+      applicaFiltri();
+      if (!notionCache.length) setNotionStatus('Nessun esercizio trovato nella libreria.');
     } catch(e) {
       setNotionStatus('Non riesco a leggere Notion. Controlla endpoint, CORS e funzione server.', true);
       console.error(e);
@@ -1452,9 +1434,7 @@ const badges = `
             : '';
 
         container.innerHTML += `
-           <div class="notion-result
-${selectedExerciseId===exercise.id ? 'selected' : ''}
-${esercizioGiaPresente(exercise.nome) ? 'added' : ''}
+           <div class="notion-result ${selectedExerciseId===exercise.id ? 'selected' : ''} ${giaPresente ? 'added' : ''}"
      onclick="selezionaEsercizio('${exercise.id}')">
                 <div class="notion-result-header">
 
@@ -1593,7 +1573,7 @@ function aggiungiEsercizioDaNotion(id, button){
 
     aggiorna();
 
-    renderRisultati();
+    applicaFiltri();
 
 }
 
@@ -1645,7 +1625,7 @@ function esercizioGiaPresente(nome){
               <circle cx="3" cy="14" r="1.4"/><circle cx="9" cy="14" r="1.4"/>
             </svg>
           </span>
-          <span class="ex-block-num">Esercizio #${id}</span>
+          <span class="ex-block-num">Esercizio #${container.querySelectorAll('.ex-block').length + 1}</span>
         </div>
         <button class="btn-remove" onclick="rimuoviEsercizio(${id})">Elimina</button>
       </div>
@@ -1678,7 +1658,8 @@ function esercizioGiaPresente(nome){
 
   function rimuoviEsercizio(id) {
     document.getElementById('exBlock_' + id).remove();
-    aggiorna();
+    rinumeraEsercizi();
+    applicaFiltri();
   }
 
   // LOGICA AGGIORNATA: Estrema flessibilità su virgolette (comprese inclinate), s, e sec con tolleranza spazi
@@ -2070,8 +2051,6 @@ function renderDettaglioEsercizio(id){
 document.addEventListener('DOMContentLoaded', async function() {
 
 
-
-  // caricaEndpointNotion();
 
   // --- Print-only image injection ---
   function addPrintImages() {
