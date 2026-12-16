@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Accesso – Generatore Schede</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    font-family: 'Plus Jakarta Sans', -apple-system, system-ui, sans-serif; background: #060f1e; color: #fff; }
+  .box { width: min(380px, 100%); background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 28px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
+  .logo { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #2563c7, #f59e0b);
+    display: flex; align-items: center; justify-content: center; font-weight: 800; margin-bottom: 16px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { font-size: 13px; color: rgba(255,255,255,0.55); margin: 0 0 20px; line-height: 1.5; }
+  label { display: block; font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.7); margin-bottom: 6px; }
+  input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.06); color: #fff; font-size: 15px; font-family: inherit; margin-bottom: 14px; }
+  button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #2563c7; color: #fff;
+    font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; }
+  .errore { display: none; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5;
+    font-size: 13px; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; }
+  .errore.si { display: block; }
+</style>
+</head>
+<body>
+  <form class="box" method="POST" action="/api/accesso">
+    <div class="logo">MB</div>
+    <h1>Generatore Schede Esercizi</h1>
+    <p>Area riservata a Michele Buffoli. Le schede inviate ai pazienti si aprono dal loro link, senza password.</p>
+    <div class="errore" id="errore">Password non corretta, riprova.</div>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+    <button type="submit">Entra</button>
+  </form>
+  <script>
+    if (/[?&]errore=1/.test(location.search)) document.getElementById('errore').classList.add('si');
+  </script>
+</body>
+</html>

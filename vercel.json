@@ -1,5 +1,16 @@
 {
   "rewrites": [
-    { "source": "/s/:id", "destination": "/index.html" }
+    {
+      "source": "/s/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/accesso",
+      "destination": "/accesso.html"
+    },
+    {
+      "source": "/scheda",
+      "destination": "/index.html"
+    }
   ]
 }

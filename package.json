@@ -20,6 +20,7 @@
   "homepage": "https://github.com/michelebuffoli22-ai/rehab-api#readme",
   "dependencies": {
     "@notionhq/client": "^4.0.2",
-    "@vercel/blob": "^2.9.0"
+    "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^4.0.3"
   }
 }
