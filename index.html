@@ -1102,6 +1102,11 @@
   .scheda-errore { padding: 24px 18px; font-size: 14px; line-height: 1.5; }
 </style>
 <script src="vendor/qrcode.js"></script>
+<script src="vendor/fflate.js"></script>
+<meta property="og:title" content="Scheda esercizi – Michele Buffoli, Fisioterapista OMPT">
+<meta property="og:description" content="Tocca per aprire la tua scheda personale con video e timer.">
+<meta property="og:image" content="https://rehab-api-xi.vercel.app/img/avatar.jpg">
+<meta property="og:type" content="website">
 <script>
   // Link inviato al paziente: mostra solo la scheda (prima che la pagina venga disegnata)
   if (window.location.hash.indexOf('#s=') === 0) document.documentElement.classList.add('modo-paziente');
@@ -1948,6 +1953,65 @@ function esercizioGiaPresente(nome){
     gestisciSchermoAcceso();
   }
 
+  // ── Timer senza JavaScript (file .html aperto nell'anteprima di iPhone) ──
+  // L'anteprima dei file di iOS mostra la pagina ma non esegue JavaScript:
+  // nel file scaricato ogni timer ha anche una versione solo CSS, attivata da
+  // una casella invisibile che copre il riquadro. Se JavaScript funziona
+  // (pagina aperta in Safari o Chrome) si usa il timer normale, con il bip.
+  function aggiungiTimerSenzaJavascript(doc) {
+    const secondiUsati = new Set();
+    doc.querySelectorAll('.s-rep.is-timer').forEach(el => {
+      const sec = estraiSecondi(el.getAttribute('data-original'));
+      if (!sec) return;
+      secondiUsati.add(sec);
+      el.classList.add('ct');
+      el.style.setProperty('--ct-durata', sec + 's');
+      el.style.setProperty('--ct-anim', 'ct' + sec);
+      const valore = el.querySelector('.s-rep-value');
+      if (valore) valore.classList.add('ct-fermo');
+      const cb = doc.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'ct-cb';
+      cb.setAttribute('aria-label', 'Avvia o azzera il timer');
+      el.insertBefore(cb, el.firstChild);
+      const corsa = doc.createElement('span');
+      corsa.className = 's-rep-value ct-corsa ct' + sec;
+      const fine = doc.createElement('span');
+      fine.className = 's-rep-value ct-fine';
+      fine.textContent = 'FINE';
+      if (valore) { valore.after(corsa); corsa.after(fine); } else { el.appendChild(corsa); el.appendChild(fine); }
+    });
+    return [...secondiUsati];
+  }
+
+  function cssTimerSenzaJavascript(secondi) {
+    if (!secondi || !secondi.length) return '';
+    const n = 'html:not(.js)';
+    let css = `
+  @property --ct { syntax: '<integer>'; inherits: false; initial-value: 0; }
+  .ct { position: relative; }
+  .ct-cb, .ct-corsa, .ct-fine { display: none; }
+  ${n} .ct-cb { display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 2; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  ${n} .ct-cb:checked ~ .ct-fermo { display: none; }
+  ${n} .ct-cb:checked ~ .ct-corsa { display: block; counter-reset: ct var(--ct); }
+  ${n} .ct-cb:checked ~ .ct-corsa::after { content: counter(ct) '"'; }
+  ${n} .ct-cb:checked ~ .ct-fine { display: block; font-size: 0; line-height: 0; animation: ctMostra 0s linear var(--ct-durata) forwards; }
+  ${n} .ct-cb:checked ~ .s-rep-unit { font-size: 0; }
+  ${n} .ct-cb:checked ~ .s-rep-unit::after { content: 'Tocca per azzerare'; font-size: 8px; }
+  ${n} .ct:has(.ct-cb:checked) { background: #f59e0b; border-style: solid; border-color: #fff;
+    animation: ctRosso 0s linear var(--ct-durata) forwards; }
+  ${n} .ct:has(.ct-cb:checked) .s-rep-value, ${n} .ct:has(.ct-cb:checked) .s-rep-label, ${n} .ct:has(.ct-cb:checked) .s-rep-unit { color: #000 !important; }
+  @keyframes ctMostra { to { font-size: 14px; line-height: 1.1; } }
+  @keyframes ctNascondi { to { font-size: 0; line-height: 0; } }
+  @keyframes ctRosso { to { background: #dc2626; } }`;
+    secondi.forEach(s => {
+      css += `
+  @keyframes ct${s} { from { --ct: ${s}; } to { --ct: 0; } }
+  ${n} .ct-cb:checked ~ .ct-corsa.ct${s} { animation: ct${s} ${s}s linear forwards, ctNascondi 0s linear ${s}s forwards; }`;
+    });
+    return css;
+  }
+
   // Codice dei timer da copiare dentro la scheda scaricata (.html)
   function codiceTimerPerExport() {
     return [estraiSecondi, formattaSecondiTimer, sbloccaAudioTimer, bipFineTimer,
@@ -2153,34 +2217,16 @@ function renderDettaglioEsercizio(id){
     const nome = document.getElementById('pNome').value || 'Paziente';
     aggiorna();
     let schedaHtml = document.getElementById('scheda').outerHTML;
+    let doc_timerSecondi = [];
     // Create a temporary DOM from schedaHtml and inject only in the exported copy
     try {
       const parser = new DOMParser();
       const doc = parser.parseFromString(schedaHtml, 'text/html');
-      const esercizi = raccogliEsercizi();
-      const exNodes = doc.querySelectorAll('.s-ex');
-
-      exNodes.forEach((node, i) => {
-        try {
-          const imgUrl = esercizi[i]?.immagine;
-          const top = node.querySelector('.s-ex-top');
-          if (imgUrl && isSafeUrl(imgUrl)) {
-            if (top && !top.querySelector('.s-ex-image-link')) {
-              const a = doc.createElement('a');
-              a.className = 's-ex-image-link';
-              a.href = imgUrl;
-              a.target = '_blank';
-              a.rel = 'noopener noreferrer';
-              a.textContent = '🖼️ Immagine';
-              top.appendChild(a);
-            }
-          }
-        } catch(e) { /* ignore per-item errors */ }
-      });
+      // Nella versione digitale resta il link al video; immagini solo nella cartacea
+      doc_timerSecondi = aggiungiTimerSenzaJavascript(doc);
 
       // Replace schedaHtml with the modified copy (only for export)
       const modifiedScheda = doc.getElementById('scheda');
-      const links = modifiedScheda ? modifiedScheda.querySelectorAll('.s-ex-image-link') : [];
       if (modifiedScheda) {
         schedaHtml = modifiedScheda.outerHTML;
       }
@@ -2200,11 +2246,13 @@ function renderDettaglioEsercizio(id){
   .scheda { width: 100% !important; max-width: 480px !important; box-shadow: 0 20px 50px rgba(0,0,0,0.5) !important; margin: 0 auto; }
   .s-video-btn { background: var(--theme-bright) !important; color: white !important; font-weight: 700 !important; padding: 8px 14px !important; border-radius: 10px !important; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
   .s-avatar img { display: block !important; }
+${cssTimerSenzaJavascript(doc_timerSecondi)}
 </style>
 </head>
 <body>
   ${schedaHtml}
   <script>
+document.documentElement.classList.add('js');
 ${codiceTimerPerExport()}
   <\/script>
 </body>
@@ -2893,8 +2941,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     return out;
   }
 
+  // Compressione fatta con una libreria inclusa nel sito (fflate), così il link
+  // si apre anche su iPhone con iOS meno recenti, senza funzioni speciali del browser.
   async function comprimiTesto(testo) {
     const dati = new TextEncoder().encode(testo);
+    if (window.fflate) return 'z' + b64urlDaByte(fflate.zlibSync(dati, { level: 9 }));
     if (window.CompressionStream) {
       try {
         const stream = new Blob([dati]).stream().pipeThrough(new CompressionStream('deflate'));
@@ -2908,7 +2959,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     const tipo = codice.charAt(0);
     const bytes = byteDaB64url(codice.slice(1));
     if (tipo === 'z') {
-      if (!window.DecompressionStream) throw new Error('browser non compatibile');
+      if (window.fflate) return new TextDecoder().decode(fflate.unzlibSync(bytes));
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
       return await new Response(stream).text();
     }
@@ -2981,14 +3032,14 @@ document.addEventListener('DOMContentLoaded', async function() {
   /* ── Scheda aperta dal paziente tramite link ── */
   async function avviaModoPaziente() {
     try {
-      const codice = decodeURIComponent(window.location.hash.slice(LINK_PREFISSO.length));
+      const codice = decodeURIComponent(window.location.hash.slice(LINK_PREFISSO.length)).replace(/[^A-Za-z0-9_-]/g, '');
       const stato = statoDaLink(JSON.parse(await decomprimiTesto(codice)));
       applicaStatoScheda(stato);
       if (stato.nome) document.title = 'Scheda esercizi – ' + stato.nome;
     } catch (e) {
       console.error(e);
       document.getElementById('sExContainer').innerHTML =
-        '<div class="scheda-errore">Non riesco ad aprire la scheda da questo link. Prova ad aprirlo con Safari o Chrome aggiornati, oppure chiedi al fisioterapista di inviarla di nuovo.</div>';
+        '<div class="scheda-errore">Non riesco ad aprire la scheda da questo link: probabilmente è stato copiato solo in parte. Chiedi al fisioterapista di inviartelo di nuovo.</div>';
     }
     // Sul telefono del paziente non c'è niente da salvare
     ultimoSnapshot = archSnapshot();
