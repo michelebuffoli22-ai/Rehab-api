@@ -1,4 +1,4 @@
-import { put, head } from "@vercel/blob";
+import { put, get } from "@vercel/blob";
 import crypto from "crypto";
 
 // Archivio delle schede inviate come link corto (/s/<codice>).
@@ -14,6 +14,38 @@ function nuovoId(lunghezza = 8) {
   let id = "";
   for (let i = 0; i < lunghezza; i++) id += ALFABETO[bytes[i] % ALFABETO.length];
   return id;
+}
+
+// L'archivio creato su Vercel per le schede si chiama "scheda": Vercel ha
+// aggiunto SCHEDA_STORE_ID e il sito si autentica da solo (OIDC).
+const STORE_ID = (process.env.SCHEDA_STORE_ID || "").trim();
+const OPZIONI_STORE = STORE_ID ? { storeId: STORE_ID } : {};
+
+function archivioAttivo() {
+  return Boolean(STORE_ID || process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
+}
+
+// Salva come pubblico; se l'archivio è stato creato privato, riprova in privato
+async function salva(percorso, contenuto) {
+  const base = { addRandomSuffix: false, contentType: "application/json", ...OPZIONI_STORE };
+  try {
+    await put(percorso, contenuto, { ...base, access: "public" });
+  } catch (e) {
+    await put(percorso, contenuto, { ...base, access: "private" });
+  }
+}
+
+async function leggi(percorso) {
+  for (const access of ["public", "private"]) {
+    try {
+      const r = await get(percorso, { access, ...OPZIONI_STORE });
+      if (r && r.stream) return await new Response(r.stream).json();
+      if (r === null) return null;
+    } catch (e) {
+      if (access === "private") throw e;
+    }
+  }
+  return null;
 }
 
 function testo(v, max = 2000) {
@@ -33,7 +65,7 @@ function pulisci(p) {
 }
 
 export default async function handler(req, res) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!archivioAttivo()) {
     res.status(503).json({ error: "Archivio non attivo" });
     return;
   }
@@ -51,11 +83,7 @@ export default async function handler(req, res) {
         return;
       }
       const id = nuovoId();
-      await put(`schede/${id}.json`, JSON.stringify(dati), {
-        access: "public",
-        addRandomSuffix: false,
-        contentType: "application/json",
-      });
+      await salva(`schede/${id}.json`, JSON.stringify(dati));
       res.status(200).json({ id });
       return;
     }
@@ -66,18 +94,14 @@ export default async function handler(req, res) {
         res.status(400).json({ error: "Codice non valido" });
         return;
       }
-      let info;
-      try {
-        info = await head(`schede/${id}.json`);
-      } catch (e) {
+      const dati = await leggi(`schede/${id}.json`);
+      if (!dati) {
         res.status(404).json({ error: "Scheda non trovata" });
         return;
       }
-      const r = await fetch(info.url);
-      if (!r.ok) throw new Error("Lettura archivio: " + r.status);
       // Una scheda salvata non cambia: può restare in cache a lungo
       res.setHeader("Cache-Control", "public, s-maxage=86400, max-age=3600");
-      res.status(200).json(await r.json());
+      res.status(200).json(dati);
       return;
     }
 

@@ -10,20 +10,19 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "scheda-test-"));
 fs.writeFileSync(path.join(dir, "blob.mjs"), `
 export const mem = {};
 export async function put(p, body, o) { if (mem[p] && !o.allowOverwrite) throw new Error("exists"); mem[p] = body; return { url: "mem://" + p }; }
-export async function head(p) { if (!mem[p]) throw new Error("BlobNotFoundError"); return { url: "mem://" + p }; }
+export async function get(p, o) { if (o.access !== "public") throw new Error("access"); if (!mem[p]) return null; return { stream: new Blob([mem[p]]).stream() }; }
 `);
 const src = fs.readFileSync(path.join(root, "api/scheda.js"), "utf8").replace('from "@vercel/blob"', 'from "./blob.mjs"');
 fs.writeFileSync(path.join(dir, "scheda.mjs"), src);
 const { default: handler } = await import(pathToFileURL(path.join(dir, "scheda.mjs")));
 const { mem } = await import(pathToFileURL(path.join(dir, "blob.mjs")));
-globalThis.fetch = async (u) => ({ ok: true, json: async () => JSON.parse(mem[u.replace("mem://", "")]) });
 
 const res = () => ({ code: 0, body: null, setHeader() {}, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } });
 let falliti = 0;
 const ok = (c, m) => { console.log((c ? "OK  " : "FAIL") + " " + m); if (!c) falliti++; };
 
 let r = res(); await handler({ method: "POST", body: { e: [["a"]] } }, r); ok(r.code === 503, "senza archivio: 503");
-process.env.BLOB_READ_WRITE_TOKEN = "test";
+process.env.BLOB_STORE_ID = "store_test";
 r = res(); await handler({ method: "POST", body: { n: "Mario", d: "LCA", t: "2026-12-16", c: "rehab", g: "note", e: [["Squat", "3", "10", "60s", "", "", ""]], extra: "x" } }, r);
 ok(r.code === 200 && /^[A-Za-z0-9]{8}$/.test(r.body.id), "POST salva e restituisce un codice");
 const salvato = mem[`schede/${r.body.id}.json`];
