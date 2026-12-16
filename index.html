@@ -1956,17 +1956,18 @@ function esercizioGiaPresente(nome){
   // ── Timer senza JavaScript (file .html aperto nell'anteprima di iPhone) ──
   // L'anteprima dei file di iOS mostra la pagina ma non esegue JavaScript:
   // nel file scaricato ogni timer ha anche una versione solo CSS, attivata da
-  // una casella invisibile che copre il riquadro. Se JavaScript funziona
-  // (pagina aperta in Safari o Chrome) si usa il timer normale, con il bip.
+  // una casella invisibile che copre il riquadro. Il conto alla rovescia è un
+  // "nastro" di numeri che scorre di una riga al secondo (solo spostamenti,
+  // supportati anche dai browser più limitati). Se JavaScript funziona
+  // (file aperto in Safari o Chrome) si usa il timer normale, con il bip.
   function aggiungiTimerSenzaJavascript(doc) {
     const secondiUsati = new Set();
     doc.querySelectorAll('.s-rep.is-timer').forEach(el => {
       const sec = estraiSecondi(el.getAttribute('data-original'));
-      if (!sec) return;
+      if (!sec || sec > 1800) return;
       secondiUsati.add(sec);
       el.classList.add('ct');
       el.style.setProperty('--ct-durata', sec + 's');
-      el.style.setProperty('--ct-anim', 'ct' + sec);
       const valore = el.querySelector('.s-rep-value');
       if (valore) valore.classList.add('ct-fermo');
       const cb = doc.createElement('input');
@@ -1974,12 +1975,16 @@ function esercizioGiaPresente(nome){
       cb.className = 'ct-cb';
       cb.setAttribute('aria-label', 'Avvia o azzera il timer');
       el.insertBefore(cb, el.firstChild);
-      const corsa = doc.createElement('span');
-      corsa.className = 's-rep-value ct-corsa ct' + sec;
-      const fine = doc.createElement('span');
-      fine.className = 's-rep-value ct-fine';
-      fine.textContent = 'FINE';
-      if (valore) { valore.after(corsa); corsa.after(fine); } else { el.appendChild(corsa); el.appendChild(fine); }
+      const finestra = doc.createElement('span');
+      finestra.className = 's-rep-value ct-finestra';
+      const nastro = doc.createElement('span');
+      nastro.className = 'ct-nastro ct' + sec;
+      const righe = [];
+      for (let s = sec; s >= 1; s--) righe.push(formattaSecondiTimer(s));
+      righe.push('FINE');
+      righe.forEach(t => { const r = doc.createElement('span'); r.textContent = t; nastro.appendChild(r); });
+      finestra.appendChild(nastro);
+      if (valore) valore.after(finestra); else el.appendChild(finestra);
     });
     return [...secondiUsati];
   }
@@ -1988,26 +1993,26 @@ function esercizioGiaPresente(nome){
     if (!secondi || !secondi.length) return '';
     const n = 'html:not(.js)';
     let css = `
-  @property --ct { syntax: '<integer>'; inherits: false; initial-value: 0; }
   .ct { position: relative; }
-  .ct-cb, .ct-corsa, .ct-fine { display: none; }
+  .ct-cb, .ct-finestra { display: none; }
   ${n} .ct-cb { display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 2; cursor: pointer; -webkit-appearance: none; appearance: none; }
   ${n} .ct-cb:checked ~ .ct-fermo { display: none; }
-  ${n} .ct-cb:checked ~ .ct-corsa { display: block; counter-reset: ct var(--ct); }
-  ${n} .ct-cb:checked ~ .ct-corsa::after { content: counter(ct) '"'; }
-  ${n} .ct-cb:checked ~ .ct-fine { display: block; font-size: 0; line-height: 0; animation: ctMostra 0s linear var(--ct-durata) forwards; }
+  ${n} .ct-cb:checked ~ .ct-finestra { display: block; height: 1.25em; line-height: 1.25em; overflow: hidden; position: relative; }
+  .ct-nastro { display: block; }
+  .ct-nastro span { display: block; height: 1.25em; line-height: 1.25em; }
   ${n} .ct-cb:checked ~ .s-rep-unit { font-size: 0; }
   ${n} .ct-cb:checked ~ .s-rep-unit::after { content: 'Tocca per azzerare'; font-size: 8px; }
+  ${n} .ct-cb:checked + .s-rep-label, ${n} .ct-cb:checked ~ .s-rep-value, ${n} .ct-cb:checked ~ .s-rep-unit { color: #000 !important; }
   ${n} .ct:has(.ct-cb:checked) { background: #f59e0b; border-style: solid; border-color: #fff;
-    animation: ctRosso 0s linear var(--ct-durata) forwards; }
-  ${n} .ct:has(.ct-cb:checked) .s-rep-value, ${n} .ct:has(.ct-cb:checked) .s-rep-label, ${n} .ct:has(.ct-cb:checked) .s-rep-unit { color: #000 !important; }
-  @keyframes ctMostra { to { font-size: 14px; line-height: 1.1; } }
-  @keyframes ctNascondi { to { font-size: 0; line-height: 0; } }
+    -webkit-animation: ctRosso 0s linear var(--ct-durata) forwards; animation: ctRosso 0s linear var(--ct-durata) forwards; }
+  @-webkit-keyframes ctRosso { to { background: #dc2626; } }
   @keyframes ctRosso { to { background: #dc2626; } }`;
     secondi.forEach(s => {
+      const fine = `translateY(-${(s * 1.25).toFixed(2)}em)`;
       css += `
-  @keyframes ct${s} { from { --ct: ${s}; } to { --ct: 0; } }
-  ${n} .ct-cb:checked ~ .ct-corsa.ct${s} { animation: ct${s} ${s}s linear forwards, ctNascondi 0s linear ${s}s forwards; }`;
+  @-webkit-keyframes ct${s} { from { -webkit-transform: translateY(0); transform: translateY(0); } to { -webkit-transform: ${fine}; transform: ${fine}; } }
+  @keyframes ct${s} { from { transform: translateY(0); } to { transform: ${fine}; } }
+  ${n} .ct-cb:checked ~ .ct-finestra .ct${s} { -webkit-animation: ct${s} ${s}s steps(${s}, end) forwards; animation: ct${s} ${s}s steps(${s}, end) forwards; }`;
     });
     return css;
   }
