@@ -2997,7 +2997,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     if (!raccogliEsercizi().length) { archToast('Aggiungi almeno un esercizio prima di inviare la scheda.', true); return; }
     const url = await creaLinkScheda();
     const nome = document.getElementById('pNome').value.trim().split(/\s+/)[0] || '';
-    const messaggio = `Ciao${nome ? ' ' + nome : ''}, ecco la tua scheda esercizi. Tocca il link per aprirla (i timer partono toccando i riquadri ⏱️):\n${url}`;
+    const messaggio = `Ciao${nome ? ' ' + nome : ''}, ecco la tua scheda esercizi.\nTocca il link per aprirla, poi tocca i riquadri arancioni per avviare i timer:\n\n${url}`;
     document.getElementById('linkSchedaInput').value = url;
     document.getElementById('linkWhatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(messaggio);
     document.getElementById('linkAnteprima').href = url;
