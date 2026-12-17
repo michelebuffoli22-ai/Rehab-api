@@ -1088,7 +1088,7 @@
   .scheda.foglio .s-ex-qr { grid-area: qr; align-self: center; width: 20mm; text-align: center; font-size: 6.5pt; font-weight: 700; color: #475569; line-height: 1.2; }
   .scheda.foglio .s-ex-qr img { width: 18mm; height: 18mm; display: block; margin: 0 auto 1mm; image-rendering: pixelated; }
 
-  .scheda.foglio .s-general { margin: 3mm 0 0; padding: 2.5mm 4mm; background: #f8fafc; border: none; border-left: 1mm solid var(--theme-bright); border-radius: 1.5mm; break-inside: avoid; }
+  .scheda.foglio .s-general { box-shadow: none; margin: 3mm 0 0; padding: 2.5mm 4mm; background: #f8fafc; border: none; border-left: 1mm solid var(--theme-bright); border-radius: 1.5mm; break-inside: avoid; }
   .scheda.foglio .s-general-label { color: #0f172a; font-size: 8pt; }
   .scheda.foglio .s-general p { color: #1e293b; font-size: 9.5pt; font-weight: 500; line-height: 1.45; }
   .scheda.foglio .s-general.vuote { display: none; }
@@ -1113,6 +1113,93 @@
     .foto-strumenti, .foto-zoom { display: none !important; }
     .scheda.foglio .s-ex-foto { border-color: #fff; }
   }
+
+  /* ── FORMATI PER STUDIO (selettore "Stampa per") ── */
+  .s-head-studio, .s-foot-studio, .s-ex-dose { display: none; }
+  .formato-scelta { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.55); }
+  .formato-scelta select { font-family: inherit; font-size: 12px; font-weight: 700; color: #fff; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 6px 10px; cursor: pointer; }
+  .formato-scelta select option { color: #0a1630; }
+
+  /* Intestazione e piè di pagina degli studi */
+  .scheda.foglio.formato-vita .s-header, .scheda.foglio.formato-moraschi .s-header,
+  .scheda.foglio.formato-vita .s-footer, .scheda.foglio.formato-moraschi .s-footer,
+  .scheda.foglio.formato-vita .s-cat-row { display: none; }
+  .scheda.foglio.formato-vita .s-head-studio, .scheda.foglio.formato-moraschi .s-head-studio {
+    display: flex; align-items: center; gap: 9mm; padding: 0 0 4mm; border-bottom: 0.35mm solid #c9dcef;
+  }
+  .scheda.foglio .s-head-logo, .scheda.foglio .s-head-marchio { display: none; }
+  .scheda.foglio.formato-vita .s-head-logo { display: block; height: 15mm; width: auto; margin-left: 1mm; }
+  .scheda.foglio.formato-moraschi .s-head-marchio { display: flex; flex-direction: column; line-height: 1.05; color: #0f3d5e;
+    border-left: 1.4mm solid #0f7a8a; padding-left: 3mm; }
+  .scheda.foglio.formato-moraschi .s-head-marchio span { font-size: 9pt; font-weight: 600; letter-spacing: 0.3mm; text-transform: uppercase; color: #0f7a8a; }
+  .scheda.foglio.formato-moraschi .s-head-marchio strong { font-size: 17pt; font-weight: 800; }
+  .scheda.foglio .s-head-titolo { font-size: 19pt; font-weight: 800; color: #263247; text-transform: uppercase; letter-spacing: 0.2mm; line-height: 1.1; }
+  .scheda.foglio .s-head-sotto { margin-top: 1.5mm; font-size: 8.5pt; font-weight: 700; color: #5b8fc7; text-transform: uppercase; letter-spacing: 0.3mm; }
+  .scheda.foglio.formato-moraschi .s-head-titolo { font-size: 15pt; margin-left: auto; text-align: right; }
+  .scheda.foglio.formato-moraschi .s-head-titoli { margin-left: auto; text-align: right; }
+  .scheda.foglio.formato-moraschi .s-head-sotto { color: #0f7a8a; }
+  .scheda.foglio.formato-vita .s-foot-studio, .scheda.foglio.formato-moraschi .s-foot-studio {
+    display: block; margin-top: 4mm; padding-top: 2mm; border-top: 0.3mm solid #c9dcef; font-size: 7.5pt; color: #64748b; break-inside: avoid;
+  }
+
+  /* Fascia paziente in stile modulo */
+  .scheda.foglio.formato-vita .s-patient-band { background: transparent; padding: 3mm 0 0; margin: 0; border-radius: 0; }
+  .scheda.foglio.formato-vita .s-pname::before { content: "PAZIENTE  "; font-size: 8.5pt; letter-spacing: 0.2mm; color: #263247; }
+  .scheda.foglio.formato-vita .s-pdate { border: none; background: transparent; color: #64748b; }
+
+  /* Studio VITA: 4 blocchi per pagina (2 × 2) */
+  .scheda.foglio.formato-vita .s-exercises { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; padding-top: 5mm; }
+  .scheda.foglio.formato-vita .s-ex, .scheda.foglio.formato-vita .s-ex.senza-foto, .scheda.foglio.formato-vita .s-ex.senza-qr,
+  .scheda.foglio.formato-vita .s-ex.senza-foto.senza-qr {
+    display: grid; grid-template-columns: minmax(0, 1fr) 15mm; column-gap: 2mm;
+    grid-template-areas: "top top" "foto foto" "dose qr" "note qr"; grid-template-rows: auto auto auto 1fr;
+    height: 108mm; box-sizing: border-box; padding: 3mm; border: 0.35mm solid #c9dcef; border-radius: 3mm;
+  }
+  .scheda.foglio.formato-vita .s-ex-top { background: #edf3fb; border-radius: 2mm; padding: 2mm 3mm; margin: 0 0 3mm; }
+  .scheda.foglio.formato-vita .s-ex-top > div { display: flex; align-items: baseline; gap: 2.5mm; }
+  .scheda.foglio.formato-vita .s-exercises { counter-reset: es; }
+  .scheda.foglio.formato-vita .s-ex { counter-increment: es; }
+  .scheda.foglio.formato-vita .s-ex-num { display: none; }
+  .scheda.foglio.formato-vita .s-ex-name { color: #263247; font-size: 9.5pt; }
+  .scheda.foglio.formato-vita .s-ex-name::before { content: counter(es, decimal-leading-zero); margin-right: 2.5mm; }
+  .scheda.foglio.formato-vita .s-ex-foto { width: auto; height: 58mm; background: #f4f8fd; border: none; border-radius: 2mm; }
+  .scheda.foglio.formato-vita .s-ex-foto img { inset: 2mm; width: calc(100% - 4mm); height: calc(100% - 4mm); }
+  .scheda.foglio.formato-vita .s-ex.senza-foto .s-ex-top,
+  .scheda.foglio.formato-vita .s-ex.senza-foto .s-note { margin-right: 0; }
+  .scheda.foglio.formato-vita .s-reps { display: none; }
+  .scheda.foglio.formato-vita .s-ex-dose { display: block; grid-area: dose; margin-top: 3.5mm; font-size: 11.5pt; font-weight: 800; color: #263247; }
+  .scheda.foglio.formato-vita .s-note { background: transparent; border: none; padding: 0; margin: 1.5mm 0 0; color: #64748b; font-size: 8.5pt; }
+  .scheda.foglio.formato-vita .s-note strong { display: none; }
+  .scheda.foglio.formato-vita .s-ex-qr { align-self: end; width: 15mm; font-size: 5.5pt; }
+  .scheda.foglio.formato-vita .s-ex-qr img { width: 14mm; height: 14mm; }
+  .scheda.foglio.formato-vita .s-general { border-left: none; background: #edf3fb; }
+
+  /* Poliambulatorio Moraschi: 6 blocchi per pagina (2 × 3), foto sopra */
+  .scheda.foglio.formato-moraschi .s-cat-row { padding-top: 3mm; }
+  .scheda.foglio.formato-moraschi .s-badge { background: #0f7a8a; }
+  .scheda.foglio.formato-moraschi .s-patient-band { background: #eef7f8; }
+  .scheda.foglio.formato-moraschi .s-exercises { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; padding-top: 4mm; }
+  .scheda.foglio.formato-moraschi .s-ex, .scheda.foglio.formato-moraschi .s-ex.senza-foto, .scheda.foglio.formato-moraschi .s-ex.senza-qr,
+  .scheda.foglio.formato-moraschi .s-ex.senza-foto.senza-qr {
+    display: grid; grid-template-columns: minmax(0, 1fr) 14mm; column-gap: 2mm;
+    grid-template-areas: "top qr" "foto foto" "reps reps" "note note"; grid-template-rows: auto auto auto 1fr;
+    height: 80mm; box-sizing: border-box; padding: 2.5mm; border: 0.3mm solid #b9dadf; border-top: 1.2mm solid #0f7a8a; border-radius: 2mm;
+  }
+  .scheda.foglio.formato-moraschi .s-ex-top { padding: 0 0 1.5mm; margin: 0; }
+  .scheda.foglio.formato-moraschi .s-ex-num { color: #0f7a8a; }
+  .scheda.foglio.formato-moraschi .s-ex-name { font-size: 10pt; }
+  .scheda.foglio.formato-moraschi .s-ex-foto { width: auto; height: 40mm; margin-bottom: 2mm; border-color: #e3eef0; }
+  .scheda.foglio.formato-moraschi .s-ex.senza-foto .s-ex-top, .scheda.foglio.formato-moraschi .s-ex.senza-foto .s-reps,
+  .scheda.foglio.formato-moraschi .s-ex.senza-foto .s-note { margin-right: 0; }
+  .scheda.foglio.formato-moraschi .s-ex-qr { align-self: start; width: 14mm; font-size: 0; }
+  .scheda.foglio.formato-moraschi .s-ex-qr img { width: 13mm; height: 13mm; margin: 0 0 0 auto; }
+  .scheda.foglio.formato-moraschi .s-rep-value { font-size: 10.5pt; }
+  .scheda.foglio.formato-moraschi .s-note { margin-top: 1.5mm; font-size: 8pt; border-left-color: #0f7a8a; padding: 1.2mm 2mm; }
+  .scheda.foglio.formato-moraschi .s-general { border-left-color: #0f7a8a; }
+
+  /* Numero di pagina in basso a destra (browser che lo supportano, es. Chrome) */
+  @page { @bottom-right { content: counter(page) " / " counter(pages); font-family: sans-serif; font-size: 7.5pt; color: #64748b; } }
 </style>
 <style id="schedaLinkStyle">
   /* ── FINESTRA INVIO LINK ── */
@@ -1325,6 +1412,14 @@
         <button class="active" data-modo="digitale" onclick="setModoAnteprima('digitale')">📱 Digitale (video)</button>
         <button data-modo="cartacea" onclick="setModoAnteprima('cartacea')">🖨️ Cartacea (immagine)</button>
       </div>
+      <label class="formato-scelta" title="Formato del foglio stampato, in base allo studio dove lasci la scheda">
+        <span>Stampa per</span>
+        <select id="formatoStampa" onchange="setFormatoStampa(this.value)">
+          <option value="personale">Michele Buffoli</option>
+          <option value="vita">Studio VITA</option>
+          <option value="moraschi">Poliambulatorio Moraschi</option>
+        </select>
+      </label>
     </div>
     <div class="scheda theme-rehab" id="scheda">
 
@@ -1343,6 +1438,15 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.713-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.966C16.528 1.975 14.067 1.053 12 1.053c-5.438 0-9.864 4.37-9.868 9.8-.001 1.767.485 3.494 1.408 5.051l-.999 3.65 3.734-.972zm12.181-4.733c-.33-.165-1.951-.963-2.251-1.072-.3-.11-.518-.165-.736.165-.218.331-.843 1.072-1.034 1.293-.19.22-.381.247-.711.082-.33-.165-1.393-.513-2.654-1.638-.98-.874-1.641-1.953-1.833-2.284-.192-.33-.02-.508.145-.672.149-.148.33-.385.496-.578.165-.193.22-.33.33-.55.11-.22.055-.413-.028-.578-.083-.165-.736-1.772-1.009-2.433-.266-.64-.538-.553-.736-.563-.19-.01-.408-.011-.626-.011-.218 0-.572.082-.871.413-.3.331-1.144 1.118-1.144 2.724 0 1.607 1.171 3.159 1.334 3.38.163.22 2.304 3.517 5.582 4.933.78.336 1.39.538 1.865.69.784.249 1.497.214 2.061.13.629-.094 1.951-.798 2.224-1.57.272-.772.272-1.434.19-1.571-.081-.138-.293-.22-.623-.385z"/></svg>
             Contatta
           </a>
+        </div>
+      </div>
+
+      <div class="s-head-studio">
+        <img class="s-head-logo" data-src="/img/vita-logo.png" alt="VITA">
+        <div class="s-head-marchio"><span>Poliambulatorio</span><strong>Moraschi</strong></div>
+        <div class="s-head-titoli">
+          <div class="s-head-titolo">Scheda esercizi</div>
+          <div class="s-head-sotto" id="lblSottotitolo"></div>
         </div>
       </div>
 
@@ -1370,11 +1474,10 @@
           <div class="s-studio-item"><strong>Studio VITA</strong><span>Rudiano (BS)</span></div>
           <div class="s-studio-divider"></div>
           <div class="s-studio-item"><strong>Poliambulatorio Moraschi</strong><span>Palazzolo (BS)</span></div>
-          <div class="s-studio-divider"></div>
-          <div class="s-studio-item"><strong>BElite Fitness</strong><span>Calino (BS)</span></div>
         </div>
         <div class="s-footer-phone">Michele Buffoli — Tel: 333 4763406</div>
       </div>
+      <div class="s-foot-studio" id="lblFootStudio"></div>
 
     </div>
   </div>
@@ -2278,7 +2381,7 @@ function renderDettaglioEsercizio(id){
       doc_timerSecondi = aggiungiTimerSenzaJavascript(doc);
       const sch = doc.getElementById('scheda');
       if (sch) sch.classList.remove('foglio', 'anteprima-cartacea');
-      doc.querySelectorAll('.s-ex-print-image').forEach(el => el.remove());
+      doc.querySelectorAll('.s-ex-print-image, .s-ex-dose, .s-head-studio, .s-foot-studio').forEach(el => el.remove());
       doc.querySelectorAll('.s-ex').forEach(el => el.classList.remove('senza-foto', 'senza-qr'));
 
       // Replace schedaHtml with the modified copy (only for export)
@@ -2348,6 +2451,15 @@ document.addEventListener('DOMContentLoaded', async function() {
         const qr = isSafeUrl(video) && typeof qrDataUrl === 'function' ? qrDataUrl(video) : '';
         node.classList.toggle('senza-foto', !imgUrl);
         node.classList.toggle('senza-qr', !qr);
+        if (!node.querySelector('.s-ex-dose')) {
+          // Dosaggio in una riga ("3 × 12 · recupero 60s") per i formati a blocchi
+          const ser = String(e.ser || '').trim(), rip = String(e.rep || '').trim(), rec = String(e.rec || '').trim();
+          const dose = document.createElement('div');
+          dose.className = 's-ex-dose';
+          dose.textContent = [ser && rip ? `${ser} × ${rip}` : (ser || rip), rec ? `recupero ${rec}` : ''].filter(Boolean).join('  ·  ');
+          const reps0 = node.querySelector('.s-reps');
+          if (reps0) node.insertBefore(dose, reps0); else node.appendChild(dose);
+        }
         if (!imgUrl && !qr) return;
         const wrapper = document.createElement('div');
         wrapper.className = 's-ex-print-image';
@@ -2379,7 +2491,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Nell'anteprima cartacea immagini e QR restano visibili anche dopo la stampa
     if (document.getElementById('scheda').classList.contains('anteprima-cartacea')) return;
     document.getElementById('scheda').classList.remove('foglio');
-    document.querySelectorAll('.s-ex-print-image').forEach(el => el.remove());
+    document.querySelectorAll('.s-ex-print-image, .s-ex-dose').forEach(el => el.remove());
     document.querySelectorAll('#sExContainer .s-ex').forEach(el => el.classList.remove('senza-foto', 'senza-qr'));
   }
 
@@ -2570,6 +2682,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       data: document.getElementById('pData').value,
       categoria: currentCategory,
       note: document.getElementById('noteGenerali').value,
+      formato: typeof formatoStampa === 'function' ? formatoStampa() : 'personale',
       esercizi: raccogliEsercizi()
     };
   }
@@ -2582,6 +2695,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById('pDiagnosi').value = s.diagnosi || '';
     document.getElementById('pData').value = s.data || archOggiIso();
     document.getElementById('noteGenerali').value = s.note || '';
+    if (s.formato && typeof setFormatoStampa === 'function') setFormatoStampa(s.formato);
 
     const lista = document.getElementById('exList');
     lista.innerHTML = '';
@@ -3558,6 +3672,46 @@ document.addEventListener('DOMContentLoaded', async function() {
       return r;
     };
   }
+
+  /* ── Formato di stampa per studio ── */
+  const FORMATI = {
+    personale: { piede: '' },
+    vita: { piede: 'VITA  •  Centro di Fisioterapia Avanzata  |  Michele Buffoli, Fisioterapista OMPT  •  Tel. 333 4763406' },
+    moraschi: { piede: 'Poliambulatorio Moraschi  •  Palazzolo (BS)  |  Michele Buffoli, Fisioterapista OMPT  •  Tel. 333 4763406' }
+  };
+  let formatoAttuale = 'personale';
+  try { const f = localStorage.getItem('mb_formato_stampa'); if (FORMATI[f]) formatoAttuale = f; } catch (e) {}
+
+  window.formatoStampa = () => formatoAttuale;
+  window.setFormatoStampa = function (f) {
+    if (!FORMATI[f]) f = 'personale';
+    formatoAttuale = f;
+    try { localStorage.setItem('mb_formato_stampa', f); } catch (e) {}
+    const sel = document.getElementById('formatoStampa');
+    if (sel && sel.value !== f) sel.value = f;
+    const scheda = document.getElementById('scheda');
+    if (!scheda) return;
+    Object.keys(FORMATI).forEach(k => scheda.classList.toggle('formato-' + k, k === f));
+    const logo = scheda.querySelector('.s-head-logo');
+    if (f === 'vita' && logo && !logo.getAttribute('src')) logo.src = logo.dataset.src;
+    const piede = document.getElementById('lblFootStudio');
+    if (piede) piede.textContent = FORMATI[f].piede;
+    if (typeof aggiornaStatoArchivio === 'function') { try { aggiornaStatoArchivio(); } catch (e) {} }
+  };
+
+  function aggiornaSottotitolo() {
+    const el = document.getElementById('lblSottotitolo');
+    if (!el) return;
+    const diag = (document.getElementById('pDiagnosi') || {}).value || '';
+    const badge = (document.getElementById('lblBadge') || {}).innerText || '';
+    el.textContent = diag.trim() ? diag.trim() : badge.replace(/\s*-\s*/g, '  •  ');
+  }
+  if (typeof aggiorna === 'function') {
+    const primaS = aggiorna;
+    aggiorna = function () { const r = primaS.apply(this, arguments); aggiornaSottotitolo(); return r; };
+  }
+  window.setFormatoStampa(formatoAttuale);
+  aggiornaSottotitolo();
 })();
 </script>
 </body>
