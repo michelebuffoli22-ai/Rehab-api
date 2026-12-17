@@ -1415,25 +1415,24 @@
   .scheda.formato-vita:not(.foglio) .s-header {
     order: 5; margin: 0 16px; padding: 12px 14px; background: #fff; border: 1px solid var(--vita-linea); border-radius: 14px; gap: 12px;
   }
-  .scheda.formato-vita:not(.foglio) .s-avatar { width: 46px; height: 46px; border: 2px solid var(--vita-linea); }
-  .scheda.formato-vita:not(.foglio) .s-name { color: var(--inchiostro); font-size: 14px; }
-  .scheda.formato-vita:not(.foglio) .s-name::before { content: "IL TUO FISIOTERAPISTA"; display: block; font-size: 8.5px; font-weight: 700; letter-spacing: 1.4px; color: #8a9bb0; margin-bottom: 2px; }
-  .scheda.formato-vita:not(.foglio) .s-role { color: #5d6e82; }
+  .scheda.formato-vita:not(.foglio) .s-header { grid-template-columns: auto 1fr; margin-bottom: 18px; row-gap: 12px; }
+  .scheda.formato-vita:not(.foglio) .s-avatar {
+    width: 72px; height: 72px; border: none; background: url(/img/vita-logo-tondo.png) center / contain no-repeat;
+  }
+  .scheda.formato-vita:not(.foglio) .s-avatar img { display: none !important; }
+  .scheda.formato-vita:not(.foglio) .s-header-action { grid-column: 1 / -1; }
+  .scheda.formato-vita:not(.foglio) .s-header-action .s-wa-trigger { width: 100%; justify-content: center; padding: 10px 12px; font-size: 11px; }
+  .scheda.formato-vita:not(.foglio) .s-name, .scheda.formato-vita:not(.foglio) .s-role,
   .scheda.formato-vita:not(.foglio) .s-phone { display: none; }
+  .scheda.formato-vita:not(.foglio) .s-team-vita { display: flex; flex-direction: column; gap: 6px; }
+  .scheda.formato-vita:not(.foglio) .s-team-vita::before { content: "I TUOI FISIOTERAPISTI"; font-size: 8.5px; font-weight: 700; letter-spacing: 1.4px; color: #8a9bb0; }
+  .scheda.formato-vita:not(.foglio) .s-team-vita div { display: flex; flex-direction: column; line-height: 1.25; }
+  .scheda.formato-vita:not(.foglio) .s-team-vita strong { font-size: 13px; font-weight: 700; color: var(--vita-scuro); }
+  .scheda.formato-vita:not(.foglio) .s-team-vita span { font-size: 10.5px; font-weight: 600; color: #7d8ea3; }
   .scheda.formato-vita:not(.foglio) .s-wa-trigger { border-radius: 999px; box-shadow: none; }
   .scheda.formato-vita:not(.foglio) .s-footer { display: none; }
-  .s-foot-vita { display: none; }
+  .s-team-vita { display: none; }
   .scheda.formato-vita:not(.foglio) .s-foot-studio { display: none; }
-  .scheda.formato-vita:not(.foglio) .s-foot-vita {
-    order: 6; display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 16px 0 0; padding: 18px 18px 20px;
-    background: var(--vita-chiaro); border-top: 1px solid var(--vita-linea); text-align: center;
-  }
-  .scheda.formato-vita:not(.foglio) .s-foot-vita-logo { height: 30px; width: auto; }
-  .scheda.formato-vita:not(.foglio) .s-foot-vita-team { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-  .scheda.formato-vita:not(.foglio) .s-foot-vita-team > div { display: flex; flex-direction: column; gap: 2px; padding: 0 6px; }
-  .scheda.formato-vita:not(.foglio) .s-foot-vita-team > div + div { border-left: 1px solid var(--vita-linea); }
-  .scheda.formato-vita:not(.foglio) .s-foot-vita-team strong { font-size: 12px; font-weight: 700; color: var(--vita-scuro); }
-  .scheda.formato-vita:not(.foglio) .s-foot-vita-team span { font-size: 10px; font-weight: 600; letter-spacing: 0.3px; color: #7d8ea3; }
   .scheda.formato-vita:not(.foglio) .testo-avviso { display: none; }
 
   /* Pagina aperta dal paziente: sfondo chiaro intorno alla scheda */
@@ -1651,6 +1650,10 @@
           <div class="s-name">Michele Buffoli</div>
           <div class="s-role">Fisioterapista - OMPT</div>
           <div class="s-phone">m.buffoli.fisioterapista@gmail.com</div>
+          <div class="s-team-vita">
+            <div><strong>Dott. Michele Buffoli</strong><span>Fisioterapista OMPT</span></div>
+            <div><strong>Dott. Gabriele Bertoni</strong><span>Fisioterapista · Owner</span></div>
+          </div>
         </div>
         <div class="s-header-action">
           <a href="https://wa.me/393334763406" target="_blank" class="s-wa-trigger">
@@ -1698,12 +1701,6 @@
       </div>
       <div class="s-pm" id="pmBox"></div>
       <div class="s-foot-studio" id="lblFootStudio"></div>
-      <div class="s-foot-vita">
-        <img class="s-foot-vita-logo" data-src="/img/vita-logo-trasparente.png" alt="VITA">
-        <div class="s-foot-vita-team">
-          <div><strong>Dott. Michele Buffoli</strong><span>Fisioterapista OMPT</span></div>
-          <div><strong>Dott. Gabriele Bertoni</strong><span>Fisioterapista · Owner</span></div>
-        </div>
       </div>
 
     </div>
@@ -2610,7 +2607,7 @@ function renderDettaglioEsercizio(id){
       doc_timerSecondi = aggiungiTimerSenzaJavascript(doc);
       const sch = doc.getElementById('scheda');
       if (sch) sch.classList.remove('foglio', 'anteprima-cartacea');
-      doc.querySelectorAll('.s-ex-print-image, .s-ex-dose, .s-head-studio, .s-foot-studio, .s-foot-vita').forEach(el => el.remove());
+      doc.querySelectorAll('.s-ex-print-image, .s-ex-dose, .s-head-studio, .s-foot-studio').forEach(el => el.remove());
       doc.querySelectorAll('.s-note[data-completa]').forEach(n => { n.innerHTML = n.dataset.completa; n.removeAttribute('data-completa'); });
       doc.querySelectorAll('.s-pm, .testo-avviso').forEach(el => el.remove());
       doc.querySelectorAll('.s-ex').forEach(el => el.classList.remove('senza-foto', 'senza-qr'));
@@ -4133,7 +4130,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     Object.keys(FORMATI).forEach(k => scheda.classList.toggle('formato-' + k, k === f));
     const logo = scheda.querySelector('.s-head-logo');
     if (f === 'vita' && logo && !logo.getAttribute('src')) logo.src = logo.dataset.src;
-    if (f === 'vita') scheda.querySelectorAll('img[data-src]:not([src])').forEach(im => { im.src = im.dataset.src; });
     const piede = document.getElementById('lblFootStudio');
     if (piede) piede.textContent = FORMATI[f].piede;
     if (typeof aggiornaStatoArchivio === 'function') { try { aggiornaStatoArchivio(); } catch (e) {} }
