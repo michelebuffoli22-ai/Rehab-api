@@ -3105,6 +3105,160 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
   });
 </script>
+<style id="bozzaLinkStyle">
+  .bozza-avviso { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 9998; width: min(640px, calc(100% - 24px));
+    background: #1e293b; color: #fff; border: 1px solid #f59e0b; border-radius: 12px; padding: 12px 40px 12px 14px;
+    font: 500 13px/1.5 'Plus Jakarta Sans', sans-serif; box-shadow: 0 12px 40px rgba(0,0,0,0.45); }
+  .bozza-avviso strong { color: #fbbf24; }
+  .bozza-avviso ul { margin: 6px 0 0 18px; padding: 0; }
+  .bozza-avviso button { position: absolute; top: 8px; right: 8px; border: 0; background: transparent; color: #fff; font-size: 18px; cursor: pointer; }
+</style>
+<script id="bozzaLinkScript">
+  /* ══════════════════════════════════════════════
+     SCHEDA PREPARATA FUORI DAL GESTIONALE (ES. DA CLAUDE)
+     Link: https://<sito>/#m=<scheda>
+     <scheda> = JSON codificato con encodeURIComponent, oppure lo stesso
+     codice compresso dei link "#s=". I dati restano dopo il "#": il browser
+     non li manda al server. La scheda si apre IN MODIFICA, da controllare.
+     JSON: { nome, diagnosi, data, categoria, note,
+             esercizi: [ { nome, serie, rip, rec, note } ] }
+     Per ogni esercizio trovato in libreria si prendono video e immagine,
+     e serie/ripetizioni/note quando mancano.
+     ══════════════════════════════════════════════ */
+  const BOZZA_PREFISSO = '#m=';
+  const BOZZA_SESSIONE = 'mb_bozza_dopo_accesso';
+
+  // Se è servita la password, il link è stato conservato dalla pagina di accesso
+  (function recuperaBozzaDopoAccesso() {
+    try {
+      const salvata = sessionStorage.getItem(BOZZA_SESSIONE);
+      if (!salvata) return;
+      sessionStorage.removeItem(BOZZA_SESSIONE);
+      if (!window.location.hash && salvata.indexOf(BOZZA_PREFISSO) === 0) {
+        history.replaceState(null, '', window.location.pathname + window.location.search + salvata);
+      }
+    } catch (e) {}
+  })();
+
+  function bozzaChiave(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  // Cerca l'esercizio in libreria: nome esatto, poi senza accenti/punteggiatura,
+  // poi nome senza la parte tra parentesi.
+  function bozzaTrovaInLibreria(nome) {
+    const lib = (typeof allExercises !== 'undefined' && allExercises.length) ? allExercises : [];
+    if (!nome || !lib.length) return null;
+    const k = bozzaChiave(nome);
+    const senzaParentesi = s => bozzaChiave(String(s || '').replace(/\([^)]*\)/g, ''));
+    return lib.find(x => x.nome === nome)
+      || lib.find(x => bozzaChiave(x.nome) === k)
+      || lib.find(x => senzaParentesi(x.nome) === senzaParentesi(nome) && senzaParentesi(nome))
+      || null;
+  }
+
+  async function bozzaLeggiLink(codiceGrezzo) {
+    let testo = codiceGrezzo;
+    try { testo = decodeURIComponent(codiceGrezzo); } catch (e) {}
+    testo = testo.trim();
+    if (testo.charAt(0) !== '{') testo = await decomprimiTesto(testo.replace(/[^A-Za-z0-9_-]/g, ''));
+    const p = JSON.parse(testo);
+    // Formato compatto dei link "#s=" (chiavi corte, esercizi come array)
+    if (Array.isArray(p.e)) return statoDaLink(p);
+    const lista = Array.isArray(p.esercizi) ? p.esercizi : [];
+    return {
+      nome: p.nome || '', diagnosi: p.diagnosi || '', data: p.data || '',
+      categoria: p.categoria || 'rehab', note: p.note || '',
+      esercizi: lista.map(e => (typeof e === 'string' ? { nome: e } : e || {})).map(e => ({
+        name: String(e.nome || e.name || '').trim(),
+        ser: e.serie != null ? String(e.serie) : '',
+        rep: e.rip != null ? String(e.rip) : (e.ripetizioni != null ? String(e.ripetizioni) : (e.dosaggio != null ? String(e.dosaggio) : '')),
+        rec: e.rec != null ? String(e.rec) : (e.recupero != null ? String(e.recupero) : ''),
+        note: e.note != null ? String(e.note) : '',
+        link: e.video || '', immagine: ''
+      })).filter(e => e.name)
+    };
+  }
+
+  function bozzaAvviso(html) {
+    const box = document.createElement('div');
+    box.className = 'bozza-avviso';
+    box.innerHTML = html + '<button type="button" aria-label="Chiudi">×</button>';
+    box.querySelector('button').onclick = () => box.remove();
+    document.body.appendChild(box);
+  }
+
+  async function bozzaAttendiLibreria(ms) {
+    const fine = Date.now() + ms;
+    while (Date.now() < fine && !(typeof allExercises !== 'undefined' && allExercises.length)) {
+      await new Promise(r => setTimeout(r, 200));
+    }
+  }
+
+  async function apriBozzaDaLink() {
+    if (window.location.hash.indexOf(BOZZA_PREFISSO) !== 0) return;
+    if (document.documentElement.classList.contains('modo-paziente')) return;
+    const codice = window.location.hash.slice(BOZZA_PREFISSO.length);
+    // Tolgo subito i dati dall'indirizzo (non restano nella cronologia della pagina)
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+
+    let stato;
+    try { stato = await bozzaLeggiLink(codice); }
+    catch (e) {
+      console.error(e);
+      bozzaAvviso('<strong>Non riesco a leggere la scheda dal link.</strong> Forse è stato copiato solo in parte: chiedi a Claude di rigenerarlo.');
+      return;
+    }
+
+    await bozzaAttendiLibreria(10000);
+    const nonTrovati = [];
+    stato.esercizi = stato.esercizi.map(e => {
+      const lib = bozzaTrovaInLibreria(e.name);
+      if (!lib) { nonTrovati.push(e.name); return Object.assign({ ser: '3', rep: '10', rec: '60s' }, stripVuoti(e)); }
+      return {
+        name: lib.nome,
+        ser: e.ser || lib.serie || '',
+        rep: e.rep || lib.ripetizioni || '',
+        rec: e.rec || lib.recupero || '60s',
+        link: e.link || lib.video || '',
+        note: e.note || lib.note || '',
+        immagine: lib.immagine || ''
+      };
+    });
+    if (!stato.data) stato.data = archOggiIso();
+
+    applicaStatoScheda(stato);
+    schedaCorrente = { pazienteId: null, schedaId: null };
+    ultimoSnapshot = null; // non ancora salvata in archivio
+    if (typeof aggiorna === 'function') aggiorna();
+    if (typeof aggiornaStatoArchivio === 'function') aggiornaStatoArchivio();
+
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    let html = `<strong>Scheda da controllare</strong>: ${stato.esercizi.length} esercizi caricati${stato.nome ? ' per ' + esc(stato.nome) : ''}. Verifica dosaggi e note, poi salva o invia.`;
+    if (nonTrovati.length) {
+      html += `<br><strong>Non trovati in libreria</strong> (aggiunti senza video né immagine):<ul>${nonTrovati.map(n => '<li>' + esc(n) + '</li>').join('')}</ul>`;
+    }
+    bozzaAvviso(html);
+  }
+
+  function stripVuoti(o) {
+    const r = {};
+    Object.keys(o).forEach(k => { if (o[k] !== '' && o[k] != null) r[k] = o[k]; });
+    return r;
+  }
+
+  window.addEventListener('load', () => { apriBozzaDaLink(); });
+  // Link incollato nella stessa finestra del gestionale già aperto
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash.indexOf(BOZZA_PREFISSO) !== 0) return;
+    if (typeof confermaSeModificata === 'function' && !confermaSeModificata()) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      return;
+    }
+    apriBozzaDaLink();
+  });
+</script>
 <style id="immaginiStyle">
   .btn-giro-immagini { margin: 6px 0 10px; width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
     background: rgba(255,255,255,0.06); color: #fff; font: 600 13px 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
