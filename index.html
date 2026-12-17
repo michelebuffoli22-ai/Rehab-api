@@ -3563,6 +3563,10 @@ document.addEventListener('DOMContentLoaded', async function() {
   .btn-giro-immagini { margin: 6px 0 10px; width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
     background: rgba(255,255,255,0.06); color: #fff; font: 600 13px 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
   .btn-giro-immagini:hover { background: rgba(255,255,255,0.12); }
+  .btn-modifica-immagini { display: block; margin: 0 0 10px auto; padding: 4px 8px; border: 0; background: none;
+    color: rgba(255,255,255,0.45); font-size: 12px; cursor: pointer; }
+  .btn-modifica-immagini:hover { color: rgba(255,255,255,0.8); }
+  .btn-modifica-immagini.attivo { color: #fbbf24; }
   .detail-immagine { margin-top: 14px; display: flex; gap: 12px; align-items: center; }
   .detail-immagine img { width: 120px; height: 68px; object-fit: cover; border-radius: 8px; background: #111; }
   .detail-immagine button { padding: 8px 12px; border-radius: 8px; border: 0; background: #f59e0b; color: #111; font-weight: 700; cursor: pointer; }
@@ -3614,6 +3618,14 @@ document.addEventListener('DOMContentLoaded', async function() {
     try { localStorage.setItem(CHIAVE_CONFRONTATI, JSON.stringify([...c])); } catch (err) {}
   }
   function lista() { return allExercises || []; }
+  // Impostazione: mostra "Cambia immagine" anche sugli esercizi che hanno già un'immagine
+  const CHIAVE_MODIFICA = 'mb_modifica_immagini_v1';
+  function modificaImmagini() { try { return localStorage.getItem(CHIAVE_MODIFICA) === '1'; } catch (err) { return false; } }
+  function impostaModifica(v) {
+    try { if (v) localStorage.setItem(CHIAVE_MODIFICA, '1'); else localStorage.removeItem(CHIAVE_MODIFICA); } catch (err) {}
+    aggiornaPulsante();
+    if (selectedExerciseId) renderDettaglioEsercizio(selectedExerciseId);
+  }
   function senzaImmagine() {
     return lista().filter(e => !e.immagine && opzioni(e).length);
   }
@@ -3626,8 +3638,14 @@ document.addEventListener('DOMContentLoaded', async function() {
     const b = document.getElementById('btnGiroImmagini');
     if (b) {
       const n = senzaImmagine().length;
-      b.textContent = n ? `🖼 Scegli le immagini per la stampa (${n} senza)` : '🖼 Tutti gli esercizi hanno un\'immagine';
-      b.disabled = !n;
+      b.textContent = `🖼 Scegli le immagini per la stampa (${n} senza)`;
+      // Visibile solo se ci sono davvero immagini da scegliere
+      b.style.display = n ? '' : 'none';
+    }
+    const t = document.getElementById('btnModificaImmagini');
+    if (t) {
+      t.textContent = modificaImmagini() ? '⚙️ Modifica immagini: attiva (tocca per chiudere)' : '⚙️ Modifica immagini';
+      t.classList.toggle('attivo', modificaImmagini());
     }
     const c = document.getElementById('btnConfrontaImmagini');
     if (c) {
@@ -3745,6 +3763,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     c.style.display = 'none';
     c.addEventListener('click', () => window.avviaConfrontoImmagini());
     b.insertAdjacentElement('afterend', c);
+    const t = document.createElement('button');
+    t.id = 'btnModificaImmagini';
+    t.type = 'button';
+    t.className = 'btn-modifica-immagini';
+    t.title = 'Per cambiare l\'immagine già scelta di un esercizio';
+    t.addEventListener('click', () => impostaModifica(!modificaImmagini()));
+    c.insertAdjacentElement('afterend', t);
   }
   const filtriOriginali = window.applicaFiltri;
   if (typeof filtriOriginali === 'function') {
@@ -3759,13 +3784,15 @@ document.addEventListener('DOMContentLoaded', async function() {
       const e = allExercises.find(v => v.id === id);
       const card = document.querySelector('#exerciseDetail .exercise-detail-card');
       if (e && card && opzioni(e).length) {
+        const puoiScegliere = !e.immagine || modificaImmagini();
         const img = e.immagine || fotoScheda(e) || immagineEsercizio({ immagine: '', link: e.video });
         const div = document.createElement('div');
         div.className = 'detail-immagine';
         div.innerHTML = `${img ? `<img src="${escapeAttr(img)}" alt="">` : ''}
           <div><div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:6px">${e.immagine ? 'Immagine per la stampa' : 'Ora in stampa: copertina del video'}</div>
-          <button type="button">${e.immagine ? 'Cambia immagine' : 'Scegli immagine'}</button></div>`;
-        div.querySelector('button').addEventListener('click', () => window.scegliImmagineEsercizio(id));
+          ${puoiScegliere ? `<button type="button">${e.immagine ? 'Cambia immagine' : 'Scegli immagine'}</button>` : ''}</div>`;
+        const bottone = div.querySelector('button');
+        if (bottone) bottone.addEventListener('click', () => window.scegliImmagineEsercizio(id));
         card.appendChild(div);
       }
       return r;
