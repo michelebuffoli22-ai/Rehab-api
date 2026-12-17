@@ -767,7 +767,7 @@
   .s-footer-phone { text-align: center; font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.5); border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px; letter-spacing: 0.5px; }
 
   /* Layout di stampa */
-  @page { size: A4 portrait; margin: 16mm 14mm; }
+  @page { size: A4 portrait; margin: 10mm 11mm 10mm; }
   @media print {
     html, body {
       width: 100% !important;
@@ -802,62 +802,13 @@
       overflow: visible !important;
     }
 
-    /* Regole di impaginazione: mantenere insieme le singole card quando possibile */
-    .s-ex,
-    .s-ex-top,
-    .s-reps,
-    .s-note,
-    .s-general,
-    .s-footer {
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    /* Riduzioni verticali compatte per la stampa */
-    .s-header { padding: 14px 16px 9px !important; }
-    .s-patient-band { margin: 6px 14px 0 !important; padding: 8px 12px !important; }
-    .s-cat-row { padding: 6px 12px 2px !important; gap: 6px !important; }
-    .s-exercises { padding: 6px 12px !important; gap: 5px !important; }
-    .s-ex-top { padding: 8px 12px 4px !important; }
-    .s-reps { padding: 0 12px 6px !important; gap: 3px !important; }
-    .s-rep { padding: 4px 3px !important; }
-    .s-note { margin: 3px 12px 6px !important; padding: 6px 8px !important; }
-    .s-general { margin: 6px 12px 10px !important; padding: 8px 10px !important; }
-    .s-footer { padding: 8px 12px !important; gap: 4px !important; }
-
-    .s-header, .s-footer { background: #f1f5f9 !important; border-color: #cbd5e1 !important; }
-    .s-name, .s-ex-name, .s-rep-value { color: black !important; }
-    .s-ex-num { color: #1e293b !important; }
-    .s-patient-band, .s-ex, .s-rep { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: black !important; }
-    .s-rep.is-timer { border-style: solid !important; border-color: #cbd5e1 !important; background: #f8fafc !important; }
-    
-    .s-note { 
-      background: #f1f5f9 !important; 
-      border: 1px solid #94a3b8 !important; 
-      border-left: 4px solid #0f172a !important; 
-      color: black !important; 
-    }
-    .s-note strong { color: black !important; font-weight: 800 !important; }
-    
-    .s-general { 
-      background: #f8fafc !important; 
-      border: 1px solid #94a3b8 !important; 
-      border-left: 6px solid #0f172a !important; 
-    }
-    .s-general-label { color: black !important; font-weight: 800 !important; }
-    .s-general p { color: black !important; font-weight: 600 !important; }
-
-    .s-pname, .s-pdiag, .s-pdate, .s-rep-label, .s-rep-unit, .s-studio-item strong, .s-role, .s-phone, .s-footer-phone { color: black !important; }
+    /* L'aspetto del foglio stampato è nello stile "foglioStyle" (classe .foglio) */
     .s-video-btn { display: none !important; }
   }
 
   /* Print-only image container (hidden on screen) */
   .s-ex-print-image { display: none; }
 
-  @media print {
-    .s-ex-print-image { display: block; padding: 2px 12px 4px; text-align: center; }
-    .s-ex-print-image img { width: 100%; max-height: 180px; object-fit: contain; display: block; margin: 0 auto; }
-  }
 
   @media (max-width: 860px) {
     .topbar {
@@ -1058,22 +1009,112 @@
   .modo-switch button { border: none; background: transparent; color: rgba(255,255,255,0.65); font-family: inherit; font-size: 12px; font-weight: 700;
     padding: 6px 14px; border-radius: 999px; cursor: pointer; }
   .modo-switch button.active { background: #fff; color: #0a1630; }
-  .scheda.anteprima-cartacea .s-ex-print-image { display: flex; }
   .scheda.anteprima-cartacea .s-video-btn { display: none; }
-
-  /* Immagine + QR del video (cartacea) */
-  .s-ex-print-image { gap: 10px; align-items: center; padding: 2px 12px 8px; }
-  .s-ex-print-image .s-ex-foto { flex: 1; min-width: 0; }
-  .s-ex-print-image .s-ex-foto img { width: 100%; max-height: 170px; object-fit: contain; display: block; border-radius: 8px; background: #fff; }
-  .s-ex-print-image .s-ex-qr { flex: none; width: 86px; text-align: center; font-size: 9px; font-weight: 700; line-height: 1.2; color: inherit; }
-  .s-ex-print-image .s-ex-qr img { width: 80px !important; height: 80px !important; max-height: none !important; display: block; margin: 0 auto 3px;
-    background: #fff; border-radius: 4px; image-rendering: pixelated; }
   @media print {
-    .s-ex-print-image { display: flex !important; }
     .preview-toolbar, .link-modal { display: none !important; }
-    .s-rep.is-timer .s-rep-unit { display: none !important; }
   }
+</style>
+<style id="foglioStyle">
+  /* ── FOGLIO A4 (anteprima cartacea e stampa/PDF) ──
+     La classe .foglio è sulla scheda nell'anteprima cartacea e durante la stampa. */
+  .scheda.foglio {
+    width: 210mm; max-width: none; zoom: var(--foglio-zoom, 1); box-sizing: border-box;
+    background: #fff; color: #0f172a; border-radius: 0; overflow: visible;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45); padding: 10mm 11mm;
+    font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .scheda.foglio .s-header {
+    background: #fff; padding: 0 0 3mm; gap: 4mm; grid-template-columns: auto 1fr auto;
+    border-bottom: 0.6mm solid var(--theme-bright);
+  }
+  .scheda.foglio .s-avatar { width: 15mm; height: 15mm; border: 0.4mm solid #e2e8f0; }
+  .scheda.foglio .s-name { color: #0f172a; font-size: 13pt; }
+  .scheda.foglio .s-role { color: #334155; font-size: 9pt; }
+  .scheda.foglio .s-phone { color: #64748b; font-size: 8pt; }
+  .scheda.foglio .s-header-action { display: none; }
+  .scheda.foglio .s-patient-band {
+    margin: 3mm 0 0; padding: 2.5mm 4mm; border-radius: 2.5mm; background: #f1f5f9; border: none;
+  }
+  .scheda.foglio .s-pname { color: #0f172a; font-size: 12pt; font-weight: 800; }
+  .scheda.foglio .s-pdiag { color: #475569; font-size: 9pt; }
+  .scheda.foglio .s-pdate { background: #fff; color: #334155; font-size: 9pt; border: 0.3mm solid #cbd5e1; }
+  .scheda.foglio .s-cat-row { padding: 2.5mm 0 0; }
+  .scheda.foglio .s-badge { font-size: 7.5pt; padding: 1mm 3mm; }
+  .scheda.foglio .s-exercises { padding: 3mm 0 0; gap: 2.5mm; }
 
+  /* Esercizio: foto a sinistra, testo al centro, QR a destra */
+  .scheda.foglio .s-ex {
+    display: grid; grid-template-columns: 66mm minmax(0, 1fr) 20mm;
+    grid-template-areas: "foto top qr" "foto reps qr" "foto note qr";
+    grid-template-rows: auto auto 1fr; column-gap: 4mm;
+    background: #fff; border: 0.3mm solid #cbd5e1; border-radius: 2.5mm; padding: 3mm;
+    overflow: visible; break-inside: avoid; page-break-inside: avoid;
+  }
+  .scheda.foglio .s-ex.senza-foto { grid-template-columns: 0 minmax(0, 1fr) 20mm; column-gap: 0; }
+  .scheda.foglio .s-ex.senza-foto .s-ex-top,
+  .scheda.foglio .s-ex.senza-foto .s-reps,
+  .scheda.foglio .s-ex.senza-foto .s-note { margin-right: 4mm; }
+  .scheda.foglio .s-ex.senza-qr { grid-template-columns: 66mm minmax(0, 1fr) 0; }
+  .scheda.foglio .s-ex.senza-foto.senza-qr { grid-template-columns: 0 minmax(0, 1fr) 0; }
+  .scheda.foglio .s-ex-print-image { display: contents; }
+  .scheda.foglio .s-ex-top { grid-area: top; padding: 0 0 2mm; display: block; }
+  .scheda.foglio .s-ex-num { color: var(--theme-bright); font-size: 7pt; letter-spacing: 0.4mm; }
+  .scheda.foglio .s-ex-name { color: #0f172a; font-size: 11.5pt; font-weight: 800; line-height: 1.25; }
+  .scheda.foglio .s-video-btn { display: none; }
+  .scheda.foglio .s-reps { grid-area: reps; padding: 0; gap: 1.5mm; flex-wrap: nowrap; }
+  .scheda.foglio .s-rep, .scheda.foglio .s-rep.is-timer {
+    flex: 1; background: #f8fafc; border: 0.3mm solid #e2e8f0; border-radius: 1.8mm; padding: 1.5mm 1mm; cursor: default;
+  }
+  .scheda.foglio .s-rep-label { color: #64748b; font-size: 6.5pt; letter-spacing: 0.2mm; }
+  .scheda.foglio .s-rep-value { color: #0f172a; font-size: 12pt; }
+  .scheda.foglio .s-rep-unit { display: none; }
+  .scheda.foglio .s-note {
+    grid-area: note; align-self: start; margin: 2mm 0 0; padding: 1.8mm 2.5mm;
+    background: #f8fafc; border: none; border-left: 0.8mm solid var(--theme-bright); border-radius: 1mm;
+    color: #1e293b; font-size: 9pt; line-height: 1.4; box-shadow: none;
+  }
+  .scheda.foglio .s-note strong { display: inline; color: #0f172a; font-size: 9pt; letter-spacing: 0; text-transform: none; margin: 0 1mm 0 0; }
+
+  /* Riquadro foto: misura fissa, immagine intera e centrata (ritagliata in automatico) */
+  .scheda.foglio .s-ex-foto {
+    grid-area: foto; align-self: center; width: 66mm; height: 46mm; position: relative; overflow: hidden;
+    background: #fff; border-radius: 1.8mm; border: 0.3mm solid #eef2f6;
+  }
+  .scheda.foglio .s-ex-foto img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
+    max-height: none; border-radius: 0; background: transparent; transform-origin: 50% 50%;
+  }
+  .scheda.foglio .s-ex-foto.yt img { object-fit: cover; inset: auto 0; top: 50%; height: auto; aspect-ratio: 16 / 9; translate: 0 -50%; }
+  .scheda.foglio .s-ex-qr { grid-area: qr; align-self: center; width: 20mm; text-align: center; font-size: 6.5pt; font-weight: 700; color: #475569; line-height: 1.2; }
+  .scheda.foglio .s-ex-qr img { width: 18mm; height: 18mm; display: block; margin: 0 auto 1mm; image-rendering: pixelated; }
+
+  .scheda.foglio .s-general { margin: 3mm 0 0; padding: 2.5mm 4mm; background: #f8fafc; border: none; border-left: 1mm solid var(--theme-bright); border-radius: 1.5mm; break-inside: avoid; }
+  .scheda.foglio .s-general-label { color: #0f172a; font-size: 8pt; }
+  .scheda.foglio .s-general p { color: #1e293b; font-size: 9.5pt; font-weight: 500; line-height: 1.45; }
+  .scheda.foglio .s-general.vuote { display: none; }
+  .scheda.foglio .s-footer { background: #fff; border-top: 0.3mm solid #cbd5e1; margin-top: 4mm; padding: 2.5mm 0 0; gap: 1mm; break-inside: avoid; }
+  .scheda.foglio .s-studio-item strong { color: #334155; font-size: 8pt; }
+  .scheda.foglio .s-studio-item span { color: #64748b; font-size: 7pt; }
+  .scheda.foglio .s-studio-divider { background: #cbd5e1; height: 6mm; }
+  .scheda.foglio .s-footer-phone { color: #334155; border-top: none; padding-top: 0; font-size: 8pt; }
+
+  /* Sistemazione manuale della foto (solo a schermo) */
+  .foto-strumenti { position: absolute; right: 1mm; bottom: 1mm; display: none; gap: 1mm; z-index: 2; }
+  .scheda.foglio .s-ex-foto:hover .foto-strumenti { display: flex; }
+  .foto-strumenti button { border: none; background: rgba(15,23,42,0.82); color: #fff; font: 700 12px/1 inherit; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; padding: 0; }
+  .foto-strumenti button:hover { background: var(--theme-bright); }
+  .scheda.foglio .s-ex-foto.spostabile { cursor: grab; }
+  .scheda.foglio .s-ex-foto.spostabile:active { cursor: grabbing; }
+  .s-ex-foto .foto-zoom { position: absolute; left: 1mm; top: 1mm; display: none; background: rgba(15,23,42,0.82); color: #fff; font: 700 10px/1 inherit; padding: 3px 5px; border-radius: 4px; }
+  .scheda.foglio .s-ex-foto:hover .foto-zoom { display: block; }
+
+  @media print {
+    .scheda.foglio { width: 100% !important; zoom: 1 !important; box-shadow: none !important; padding: 0 !important; }
+    .foto-strumenti, .foto-zoom { display: none !important; }
+    .scheda.foglio .s-ex-foto { border-color: #fff; }
+  }
+</style>
+<style id="schedaLinkStyle">
   /* ── FINESTRA INVIO LINK ── */
   .link-modal { position: fixed; inset: 0; z-index: 520; display: none; align-items: center; justify-content: center;
     background: rgba(2,6,15,0.72); backdrop-filter: blur(3px); padding: 20px; }
@@ -1419,7 +1460,8 @@
       rec: block.querySelector('.ex-input-rec')?.value || '',
       link: block.querySelector('.ex-input-link')?.value || '',
       note: block.querySelector('.ex-input-note')?.value || '',
-      immagine: block.querySelector('.ex-input-image')?.value || ''
+      immagine: block.querySelector('.ex-input-image')?.value || '',
+      ritaglio: block.querySelector('.ex-input-crop')?.value || ''
     }));
   }
 
@@ -1764,7 +1806,7 @@ function esercizioGiaPresente(nome){
     aggiorna();
   }
 
-  function aggiungiEsercizioStrutturato(nome, ser, rep, rec, link, note, immagine) {
+  function aggiungiEsercizioStrutturato(nome, ser, rep, rec, link, note, immagine, ritaglio) {
     syncExCountFromDom();
     exCount++;
     const id = exCount;
@@ -1805,6 +1847,7 @@ function esercizioGiaPresente(nome){
         <textarea class="ex-input-note" placeholder="Es. Mantieni la schiena ben aderente..." oninput="aggiorna()">${escapeHtml(note)}</textarea>
       </div>
       <input type="hidden" class="ex-input-image" value="${escapeAttr(immagine || '')}">
+      <input type="hidden" class="ex-input-crop" value="${escapeAttr(ritaglio || '')}">
     `;
     container.appendChild(block);
   }
@@ -2181,8 +2224,11 @@ function renderDettaglioEsercizio(id){
       if (window._isPrinting) return;
       window._isPrinting = true;
 
-      // Ensure images are injected
-      if (typeof window.addPrintImages === 'function') window.addPrintImages();
+      // Foglio A4 + immagini (ritagliate in automatico) prima di stampare
+      document.getElementById('scheda').classList.add('foglio');
+      if (typeof window.addPrintImages === 'function') {
+        await Promise.race([window.addPrintImages(), new Promise(r => setTimeout(r, 5000))]);
+      }
 
       // Collect print-only images just injected
       const imgs = Array.from(document.querySelectorAll('.s-ex-print-image img'));
@@ -2230,6 +2276,10 @@ function renderDettaglioEsercizio(id){
       const doc = parser.parseFromString(schedaHtml, 'text/html');
       // Nella versione digitale resta il link al video; immagini solo nella cartacea
       doc_timerSecondi = aggiungiTimerSenzaJavascript(doc);
+      const sch = doc.getElementById('scheda');
+      if (sch) sch.classList.remove('foglio', 'anteprima-cartacea');
+      doc.querySelectorAll('.s-ex-print-image').forEach(el => el.remove());
+      doc.querySelectorAll('.s-ex').forEach(el => el.classList.remove('senza-foto', 'senza-qr'));
 
       // Replace schedaHtml with the modified copy (only for export)
       const modifiedScheda = doc.getElementById('scheda');
@@ -2286,6 +2336,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
   // --- Print-only image injection ---
   function addPrintImages() {
+    const attese = [];
     try {
       const esercizi = raccogliEsercizi();
       const exNodes = document.querySelectorAll('#sExContainer .s-ex');
@@ -2295,17 +2346,15 @@ document.addEventListener('DOMContentLoaded', async function() {
         const imgUrl = typeof immagineEsercizio === 'function' ? immagineEsercizio(e) : (isSafeUrl(e.immagine) ? e.immagine : '');
         const video = String(e.link || '').trim();
         const qr = isSafeUrl(video) && typeof qrDataUrl === 'function' ? qrDataUrl(video) : '';
+        node.classList.toggle('senza-foto', !imgUrl);
+        node.classList.toggle('senza-qr', !qr);
         if (!imgUrl && !qr) return;
         const wrapper = document.createElement('div');
         wrapper.className = 's-ex-print-image';
         if (imgUrl) {
-          const foto = document.createElement('div');
-          foto.className = 's-ex-foto';
-          const img = document.createElement('img');
-          img.src = imgUrl;
-          img.alt = e.name || 'Esercizio';
-          img.onerror = () => foto.remove();
-          foto.appendChild(img);
+          const foto = typeof creaRiquadroFoto === 'function'
+            ? creaRiquadroFoto(imgUrl, e, i, attese)
+            : Object.assign(document.createElement('div'), { className: 's-ex-foto', innerHTML: `<img src="${escapeAttr(imgUrl)}" alt="">` });
           wrapper.appendChild(foto);
         }
         if (qr) {
@@ -2323,21 +2372,24 @@ document.addEventListener('DOMContentLoaded', async function() {
         else node.appendChild(wrapper);
       });
     } catch(e) { console.error(e); }
+    return Promise.all(attese);
   }
 
   function removePrintImages() {
     // Nell'anteprima cartacea immagini e QR restano visibili anche dopo la stampa
     if (document.getElementById('scheda').classList.contains('anteprima-cartacea')) return;
+    document.getElementById('scheda').classList.remove('foglio');
     document.querySelectorAll('.s-ex-print-image').forEach(el => el.remove());
+    document.querySelectorAll('#sExContainer .s-ex').forEach(el => el.classList.remove('senza-foto', 'senza-qr'));
   }
 
-  window.addEventListener('beforeprint', addPrintImages);
+  window.addEventListener('beforeprint', () => { document.getElementById('scheda').classList.add('foglio'); addPrintImages(); });
   window.addEventListener('afterprint', removePrintImages);
   // Fallback for browsers supporting matchMedia
   if (window.matchMedia) {
     const mq = window.matchMedia('print');
     mq.addEventListener && mq.addEventListener('change', function(m) {
-      if (m.matches) addPrintImages(); else removePrintImages();
+      if (m.matches) { document.getElementById('scheda').classList.add('foglio'); addPrintImages(); } else removePrintImages();
     });
   }
   // Expose for programmatic print flow
@@ -2540,7 +2592,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       const daLibreria = (typeof allExercises !== 'undefined' ? allExercises : [])
         .find(x => archNorm(x.nome) === archNorm(e.name));
       const immagine = (daLibreria && daLibreria.immagine) || e.immagine || '';
-      aggiungiEsercizioStrutturato(e.name || '', e.ser || '', e.rep || '', e.rec || '', e.link || '', e.note || '', immagine);
+      aggiungiEsercizioStrutturato(e.name || '', e.ser || '', e.rep || '', e.rec || '', e.link || '', e.note || '', immagine, e.ritaglio || '');
     });
 
     const cat = ['rehab', 'sport', 'pain'].includes(s.categoria) ? s.categoria : 'rehab';
@@ -3052,7 +3104,11 @@ document.addEventListener('DOMContentLoaded', async function() {
   function setModoAnteprima(modo) {
     modoAnteprima = modo;
     document.querySelectorAll('.modo-switch button').forEach(b => b.classList.toggle('active', b.dataset.modo === modo));
-    document.getElementById('scheda').classList.toggle('anteprima-cartacea', modo === 'cartacea');
+    const scheda = document.getElementById('scheda');
+    scheda.classList.toggle('anteprima-cartacea', modo === 'cartacea');
+    scheda.classList.toggle('foglio', modo === 'cartacea');
+    if (modo !== 'cartacea') scheda.querySelectorAll('.s-ex').forEach(el => el.classList.remove('senza-foto', 'senza-qr'));
+    if (typeof adattaZoomFoglio === 'function') adattaZoomFoglio();
     aggiorna();
   }
 
@@ -3318,6 +3374,190 @@ document.addEventListener('DOMContentLoaded', async function() {
     };
   }
   aggiornaPulsante();
+})();
+</script>
+<script id="foglioScript">
+/* ── FOGLIO A4: ritaglio automatico e sistemazione delle foto ──
+   1. Ritaglio automatico: toglie i bordi vuoti (bianchi, neri o di colore uniforme)
+      intorno alla foto, così l'esercizio riempie il riquadro.
+   2. Copertine YouTube: le bande nere sopra e sotto vengono tagliate.
+   3. Sistemazione a mano nell'anteprima cartacea: + / − per ingrandire, trascina per spostare,
+      ⟲ per tornare all'originale. Il ritaglio si salva con la scheda nell'archivio. */
+(function () {
+  const pronte = new Map();   // src -> dataURL ritagliato (o '' se non serve/non si può)
+  const inCorso = new Map();  // src -> Promise
+
+  function ritagliaBordi(im) {
+    const W = im.naturalWidth, H = im.naturalHeight;
+    if (!W || !H) return '';
+    const k = Math.min(1, 360 / Math.max(W, H));
+    const w = Math.max(2, Math.round(W * k)), h = Math.max(2, Math.round(H * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data; // errore se l'immagine non permette la lettura
+    const col = (i, j) => { const o = (j * w + i) * 4; return [d[o], d[o + 1], d[o + 2]]; };
+    const vicino = (i, j, bg) => { const o = (j * w + i) * 4;
+      return Math.abs(d[o] - bg[0]) <= 28 && Math.abs(d[o + 1] - bg[1]) <= 28 && Math.abs(d[o + 2] - bg[2]) <= 28; };
+    const rigaVuota = (j, bg, l, r) => { let n = 0; for (let i = l; i <= r; i++) if (!vicino(i, j, bg)) n++; return n <= (r - l + 1) * 0.012; };
+    const colVuota = (i, bg, t, b) => { let n = 0; for (let j = t; j <= b; j++) if (!vicino(i, j, bg)) n++; return n <= (b - t + 1) * 0.012; };
+    const sfondo = (cands, prova) => cands.find(prova) || null;
+
+    let t = 0, b = h - 1, l = 0, r = w - 1;
+    let bg = sfondo([col(0, 0), col(w - 1, 0), col(w >> 1, 0)], c0 => rigaVuota(0, c0, 0, w - 1));
+    if (bg) while (t < b && rigaVuota(t, bg, 0, w - 1)) t++;
+    bg = sfondo([col(0, h - 1), col(w - 1, h - 1), col(w >> 1, h - 1)], c0 => rigaVuota(h - 1, c0, 0, w - 1));
+    if (bg) while (b > t && rigaVuota(b, bg, 0, w - 1)) b--;
+    bg = sfondo([col(0, t), col(0, b), col(0, (t + b) >> 1)], c0 => colVuota(0, c0, t, b));
+    if (bg) while (l < r && colVuota(l, bg, t, b)) l++;
+    bg = sfondo([col(w - 1, t), col(w - 1, b), col(w - 1, (t + b) >> 1)], c0 => colVuota(w - 1, c0, t, b));
+    if (bg) while (r > l && colVuota(r, bg, t, b)) r--;
+
+    const cw = r - l + 1, ch = b - t + 1;
+    if (cw < w * 0.15 || ch < h * 0.15) return '';           // quasi tutta vuota: meglio non toccarla
+    if (cw > w * 0.96 && ch > h * 0.96) return '';           // niente da togliere
+    const pad = Math.round(Math.max(cw, ch) * 0.025);
+    l = Math.max(0, l - pad); t = Math.max(0, t - pad);
+    r = Math.min(w - 1, r + pad); b = Math.min(h - 1, b + pad);
+
+    const sx = l / k, sy = t / k, sw = (r - l + 1) / k, sh = (b - t + 1) / k;
+    const s = Math.min(1, 1200 / Math.max(sw, sh));
+    const o = document.createElement('canvas');
+    o.width = Math.round(sw * s); o.height = Math.round(sh * s);
+    const ox = o.getContext('2d');
+    ox.fillStyle = '#fff'; ox.fillRect(0, 0, o.width, o.height);
+    ox.drawImage(im, sx, sy, sw, sh, 0, 0, o.width, o.height);
+    return o.toDataURL('image/jpeg', 0.9);
+  }
+
+  function fotoRitagliata(src) {
+    if (pronte.has(src)) return Promise.resolve(pronte.get(src));
+    if (inCorso.has(src)) return inCorso.get(src);
+    const p = new Promise(res => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      const fine = v => { pronte.set(src, v); inCorso.delete(src); res(v); };
+      im.onload = () => { try { fine(ritagliaBordi(im)); } catch (e) { fine(''); } };
+      im.onerror = () => fine('');
+      setTimeout(() => { if (inCorso.has(src)) fine(''); }, 6000);
+      im.src = src;
+    });
+    inCorso.set(src, p);
+    return p;
+  }
+
+  const eCopertinaYoutube = src => /(^|\/\/)i\d?\.ytimg\.com\/vi\//.test(src) || /img\.youtube\.com\/vi\//.test(src);
+
+  function leggiRitaglio(v) {
+    const [z, x, y] = String(v || '').split(',').map(Number);
+    return { z: z >= 1 && z <= 4 ? z : 1, x: isFinite(x) ? x : 0, y: isFinite(y) ? y : 0 };
+  }
+  function applicaRitaglio(img, r) {
+    img.style.transform = (r.z !== 1 || r.x || r.y) ? `scale(${r.z}) translate(${r.x}%, ${r.y}%)` : '';
+  }
+  function campoRitaglio(i) {
+    const b = document.querySelectorAll('#exList .ex-block')[i];
+    return b ? b.querySelector('.ex-input-crop') : null;
+  }
+
+  window.creaRiquadroFoto = function (src, e, i, attese) {
+    const foto = document.createElement('div');
+    foto.className = 's-ex-foto';
+    const img = document.createElement('img');
+    img.alt = e.name || 'Esercizio';
+    img.draggable = false;
+    const yt = eCopertinaYoutube(src);
+    const giaPronta = pronte.get(src);
+    if (giaPronta) img.src = giaPronta;
+    else { img.src = src; if (yt) foto.classList.add('yt'); }
+    img.onerror = () => { if (img.src !== src && giaPronta) img.src = src; else foto.remove(); };
+    foto.appendChild(img);
+
+    let r = leggiRitaglio(e.ritaglio);
+    applicaRitaglio(img, r);
+
+    if (!pronte.has(src)) {
+      attese.push(fotoRitagliata(src).then(url => {
+        if (url) { foto.classList.remove('yt'); img.src = url; }
+        return new Promise(res => { if (img.complete) res(); else { img.onload = res; setTimeout(res, 3000); } });
+      }));
+    } else {
+      attese.push(new Promise(res => { if (img.complete) res(); else { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); } }));
+    }
+
+    // Strumenti di sistemazione (visibili solo a schermo)
+    const salva = () => {
+      applicaRitaglio(img, r);
+      etichetta.textContent = Math.round(r.z * 100) + '%';
+      foto.classList.toggle('spostabile', r.z > 1);
+      const campo = campoRitaglio(i);
+      if (campo) campo.value = (r.z === 1 && !r.x && !r.y) ? '' : [r.z, r.x, r.y].map(n => Math.round(n * 100) / 100).join(',');
+    };
+    const limita = () => {
+      const m = 50 * (1 - 1 / r.z) + 8; // si può spostare solo quanto la foto esce dal riquadro (+ un margine)
+      r.x = Math.max(-m, Math.min(m, r.x)); r.y = Math.max(-m, Math.min(m, r.y));
+      if (r.z === 1) { r.x = 0; r.y = 0; }
+    };
+    const etichetta = document.createElement('div');
+    etichetta.className = 'foto-zoom';
+    const strumenti = document.createElement('div');
+    strumenti.className = 'foto-strumenti';
+    [['−', 'Rimpicciolisci', () => { r.z = Math.max(1, Math.round((r.z - 0.15) * 100) / 100); }],
+     ['+', 'Ingrandisci (poi trascina la foto per spostarla)', () => { r.z = Math.min(4, Math.round((r.z + 0.15) * 100) / 100); }],
+     ['⟲', 'Torna alla foto intera', () => { r = { z: 1, x: 0, y: 0 }; }]
+    ].forEach(([t, title, fn]) => {
+      const bt = document.createElement('button');
+      bt.type = 'button'; bt.textContent = t; bt.title = title;
+      bt.addEventListener('pointerdown', ev => ev.stopPropagation());
+      bt.addEventListener('click', ev => { ev.stopPropagation(); fn(); limita(); salva(); });
+      strumenti.appendChild(bt);
+    });
+    foto.appendChild(etichetta);
+    foto.appendChild(strumenti);
+    salva();
+
+    let inizio = null;
+    foto.addEventListener('pointerdown', ev => {
+      if (r.z <= 1) return;
+      inizio = { px: ev.clientX, py: ev.clientY, x: r.x, y: r.y };
+      foto.setPointerCapture(ev.pointerId);
+      ev.preventDefault();
+    });
+    foto.addEventListener('pointermove', ev => {
+      if (!inizio) return;
+      const box = foto.getBoundingClientRect();
+      r.x = inizio.x + (ev.clientX - inizio.px) / box.width * 100 / r.z;
+      r.y = inizio.y + (ev.clientY - inizio.py) / box.height * 100 / r.z;
+      limita(); applicaRitaglio(img, r);
+    });
+    const fine = () => { if (inizio) { inizio = null; salva(); } };
+    foto.addEventListener('pointerup', fine);
+    foto.addEventListener('pointercancel', fine);
+    return foto;
+  };
+
+  // Nell'anteprima il foglio A4 viene rimpicciolito per stare nella colonna centrale
+  window.adattaZoomFoglio = function () {
+    const scheda = document.getElementById('scheda');
+    const area = scheda && scheda.parentElement;
+    if (!scheda || !area) return;
+    const disponibile = area.clientWidth - 48;
+    const larghezza = 210 * 96 / 25.4; // foglio A4 (210 mm) in pixel
+    scheda.style.setProperty('--foglio-zoom', Math.min(1, Math.max(0.4, disponibile / larghezza)).toFixed(3));
+  };
+  window.addEventListener('resize', () => window.adattaZoomFoglio());
+
+  // Note generali vuote: sul foglio non si stampano
+  if (typeof aggiorna === 'function') {
+    const prima = aggiorna;
+    aggiorna = function () {
+      const r = prima.apply(this, arguments);
+      const g = document.querySelector('#scheda .s-general');
+      const n = document.getElementById('noteGenerali');
+      if (g && n) g.classList.toggle('vuote', !n.value.trim());
+      return r;
+    };
+  }
 })();
 </script>
 </body>
