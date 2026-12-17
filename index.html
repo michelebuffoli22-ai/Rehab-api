@@ -3489,11 +3489,20 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.body.appendChild(box);
   }
 
+  // Il gestionale mostra prima la copia della libreria salvata nel browser
+  // (può essere vecchia, senza le foto aggiunte dopo) e poi quella aggiornata
+  // da Notion. Aspettiamo quella aggiornata; se non arriva, usiamo la copia.
+  let bozzaCopiaSalvata = false;
+  try { bozzaCopiaSalvata = !!localStorage.getItem('mb_libreria_cache_v1'); } catch (e) {}
+  const bozzaLibreriaVuota = () => !(typeof allExercises !== 'undefined' && allExercises.length);
+
   async function bozzaAttendiLibreria(ms) {
     const fine = Date.now() + ms;
-    while (Date.now() < fine && !(typeof allExercises !== 'undefined' && allExercises.length)) {
-      await new Promise(r => setTimeout(r, 200));
-    }
+    const pausa = () => new Promise(r => setTimeout(r, 200));
+    while (Date.now() < fine && bozzaLibreriaVuota()) await pausa();
+    if (!bozzaCopiaSalvata || bozzaLibreriaVuota()) return;
+    const copia = allExercises;
+    while (Date.now() < fine && allExercises === copia) await pausa();
   }
 
   async function apriBozzaDaLink() {
@@ -3511,7 +3520,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       return;
     }
 
-    await bozzaAttendiLibreria(10000);
+    await bozzaAttendiLibreria(15000);
     const nonTrovati = [];
     stato.esercizi = stato.esercizi.map(e => {
       const lib = bozzaTrovaInLibreria(e.name);
