@@ -1122,10 +1122,10 @@
   .formato-scelta select option { color: #0a1630; }
 
   /* Intestazione e piè di pagina degli studi */
-  .scheda.foglio.formato-vita .s-header, .scheda.foglio.formato-moraschi .s-header,
+  .scheda.foglio.formato-vita .s-header,
   .scheda.foglio.formato-vita .s-footer, .scheda.foglio.formato-moraschi .s-footer,
   .scheda.foglio.formato-vita .s-cat-row { display: none; }
-  .scheda.foglio.formato-vita .s-head-studio, .scheda.foglio.formato-moraschi .s-head-studio {
+  .scheda.foglio.formato-vita .s-head-studio {
     display: flex; align-items: center; gap: 9mm; padding: 0 0 4mm; border-bottom: 0.35mm solid #c9dcef;
   }
   .scheda.foglio .s-head-logo, .scheda.foglio .s-head-marchio { display: none; }
@@ -1177,6 +1177,10 @@
 
   /* Poliambulatorio Moraschi: 6 blocchi per pagina (2 × 3), foto sopra */
   .scheda.foglio.formato-moraschi .s-cat-row { padding-top: 3mm; }
+  .scheda.foglio.formato-moraschi .s-header { border-bottom-color: #0f7a8a; }
+  .scheda.foglio.formato-moraschi .s-header::after {
+    content: "Poliambulatorio Moraschi"; grid-column: 3; align-self: end; font-size: 8pt; font-weight: 700; color: #0f7a8a; letter-spacing: 0.2mm;
+  }
   .scheda.foglio.formato-moraschi .s-badge { background: #0f7a8a; }
   .scheda.foglio.formato-moraschi .s-patient-band { background: #eef7f8; }
   .scheda.foglio.formato-moraschi .s-exercises { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; padding-top: 4mm; }
@@ -3677,7 +3681,7 @@ document.addEventListener('DOMContentLoaded', async function() {
   const FORMATI = {
     personale: { piede: '' },
     vita: { piede: 'VITA  •  Centro di Fisioterapia Avanzata  |  Michele Buffoli, Fisioterapista OMPT  •  Tel. 333 4763406' },
-    moraschi: { piede: 'Poliambulatorio Moraschi  •  Palazzolo (BS)  |  Michele Buffoli, Fisioterapista OMPT  •  Tel. 333 4763406' }
+    moraschi: { piede: 'Michele Buffoli, Fisioterapista OMPT  •  Tel. 333 4763406  |  Poliambulatorio Moraschi, Palazzolo (BS)' }
   };
   let formatoAttuale = 'personale';
   try { const f = localStorage.getItem('mb_formato_stampa'); if (FORMATI[f]) formatoAttuale = f; } catch (e) {}
