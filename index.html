@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Generatore Schede – Michele Buffoli</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     /* TEMA DEFAULT (Riabilitazione) */
@@ -1143,37 +1143,55 @@
     display: block; margin-top: 4mm; padding-top: 2mm; border-top: 0.3mm solid #c9dcef; font-size: 7.5pt; color: #64748b; break-inside: avoid;
   }
 
-  /* Fascia paziente in stile modulo */
-  .scheda.foglio.formato-vita .s-patient-band { background: transparent; padding: 3mm 0 0; margin: 0; border-radius: 0; }
-  .scheda.foglio.formato-vita .s-pname::before { content: "PAZIENTE  "; font-size: 8.5pt; letter-spacing: 0.2mm; color: #263247; }
-  .scheda.foglio.formato-vita .s-pdate { border: none; background: transparent; color: #64748b; }
+  /* ── Studio VITA: 4 blocchi per pagina (2 × 2), stile pulito e "premium" ── */
+  .scheda.foglio.formato-vita { --vita: #6fa8dc; --vita-scuro: #24476b; --vita-chiaro: #f3f8fd; --vita-linea: #dce8f4; --inchiostro: #1c2a3a;
+    font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif; color: var(--inchiostro); }
+  .scheda.foglio.formato-vita * { font-family: inherit; }
+  .scheda.foglio.formato-vita .s-head-studio { gap: 0; padding: 0 0 5mm; border-bottom: 0.25mm solid var(--vita-linea); align-items: center; }
+  .scheda.foglio.formato-vita .s-head-logo { height: 13mm; margin: 0 7mm 0 0; }
+  .scheda.foglio.formato-vita .s-head-titoli { border-left: 0.25mm solid var(--vita-linea); padding-left: 7mm; }
+  .scheda.foglio.formato-vita .s-head-titolo { font-size: 17pt; font-weight: 300; letter-spacing: 0.9mm; color: var(--vita-scuro); }
+  .scheda.foglio.formato-vita .s-head-titolo b { font-weight: 700; }
+  .scheda.foglio.formato-vita .s-head-sotto { margin-top: 1.2mm; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.6mm; color: var(--vita); }
 
-  /* Studio VITA: 4 blocchi per pagina (2 × 2) */
-  .scheda.foglio.formato-vita .s-exercises { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; padding-top: 5mm; }
+  .scheda.foglio.formato-vita .s-patient-band { background: transparent; padding: 4.5mm 0 0; margin: 0; border-radius: 0; align-items: flex-end; }
+  .scheda.foglio.formato-vita .s-pname { font-size: 13pt; font-weight: 700; color: var(--inchiostro); letter-spacing: -0.1mm; }
+  .scheda.foglio.formato-vita .s-pname::before { content: "PAZIENTE"; display: block; font-size: 6.5pt; font-weight: 700; letter-spacing: 0.6mm; color: #8a9bb0; margin-bottom: 0.8mm; }
+  .scheda.foglio.formato-vita .s-pdiag { display: none; }
+  .scheda.foglio.formato-vita .s-pdate { border: none; background: transparent; color: #6b7c90; font-size: 8.5pt; font-weight: 600; padding: 0; letter-spacing: 0.2mm; }
+
+  .scheda.foglio.formato-vita .s-exercises { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 5mm; padding-top: 6mm; counter-reset: es; }
   .scheda.foglio.formato-vita .s-ex, .scheda.foglio.formato-vita .s-ex.senza-foto, .scheda.foglio.formato-vita .s-ex.senza-qr,
   .scheda.foglio.formato-vita .s-ex.senza-foto.senza-qr {
-    display: grid; grid-template-columns: minmax(0, 1fr) 15mm; column-gap: 2mm;
+    counter-increment: es; display: grid; grid-template-columns: minmax(0, 1fr) 14mm; column-gap: 3mm;
     grid-template-areas: "top top" "foto foto" "dose qr" "note qr"; grid-template-rows: auto auto auto 1fr;
-    height: 108mm; box-sizing: border-box; padding: 3mm; border: 0.35mm solid #c9dcef; border-radius: 3mm;
+    height: 113mm; box-sizing: border-box; padding: 4mm 4mm 3.5mm; background: #fff;
+    border: 0.25mm solid var(--vita-linea); border-radius: 3.5mm; box-shadow: 0 0.6mm 2mm rgba(36, 71, 107, 0.06);
   }
-  .scheda.foglio.formato-vita .s-ex-top { background: #edf3fb; border-radius: 2mm; padding: 2mm 3mm; margin: 0 0 3mm; }
-  .scheda.foglio.formato-vita .s-ex-top > div { display: flex; align-items: baseline; gap: 2.5mm; }
-  .scheda.foglio.formato-vita .s-exercises { counter-reset: es; }
-  .scheda.foglio.formato-vita .s-ex { counter-increment: es; }
+  .scheda.foglio.formato-vita .s-ex-top { background: none; border-radius: 0; padding: 0; margin: 0 0 3mm; }
+  .scheda.foglio.formato-vita .s-ex-top > div { display: flex; align-items: center; gap: 3mm; }
   .scheda.foglio.formato-vita .s-ex-num { display: none; }
-  .scheda.foglio.formato-vita .s-ex-name { color: #263247; font-size: 9.5pt; }
-  .scheda.foglio.formato-vita .s-ex-name::before { content: counter(es, decimal-leading-zero); margin-right: 2.5mm; }
-  .scheda.foglio.formato-vita .s-ex-foto { width: auto; height: 58mm; background: #f4f8fd; border: none; border-radius: 2mm; }
-  .scheda.foglio.formato-vita .s-ex-foto img { inset: 2mm; width: calc(100% - 4mm); height: calc(100% - 4mm); }
-  .scheda.foglio.formato-vita .s-ex.senza-foto .s-ex-top,
-  .scheda.foglio.formato-vita .s-ex.senza-foto .s-note { margin-right: 0; }
+  .scheda.foglio.formato-vita .s-ex-name { display: flex; align-items: center; gap: 3mm; color: var(--inchiostro); font-size: 10pt; font-weight: 700; line-height: 1.2; letter-spacing: -0.05mm; }
+  .scheda.foglio.formato-vita .s-ex-name::before {
+    content: counter(es, decimal-leading-zero); flex: none; font-size: 17pt; font-weight: 300; color: var(--vita); letter-spacing: -0.2mm; line-height: 1; margin: 0;
+  }
+  .scheda.foglio.formato-vita .s-ex-foto { width: auto; height: 63mm; background: var(--vita-chiaro); border: none; border-radius: 2.5mm; }
+  .scheda.foglio.formato-vita .s-ex-foto img { inset: 2.5mm; width: calc(100% - 5mm); height: calc(100% - 5mm); }
+  .scheda.foglio.formato-vita .s-ex.senza-foto .s-ex-top, .scheda.foglio.formato-vita .s-ex.senza-foto .s-note { margin-right: 0; }
   .scheda.foglio.formato-vita .s-reps { display: none; }
-  .scheda.foglio.formato-vita .s-ex-dose { display: block; grid-area: dose; margin-top: 3.5mm; font-size: 11.5pt; font-weight: 800; color: #263247; }
-  .scheda.foglio.formato-vita .s-note { background: transparent; border: none; padding: 0; margin: 1.5mm 0 0; color: #64748b; font-size: 8.5pt; }
+  .scheda.foglio.formato-vita .s-ex-dose {
+    display: block; grid-area: dose; justify-self: start; margin-top: 3.5mm; padding: 1.2mm 3mm; border-radius: 99mm;
+    background: #eaf3fc; color: var(--vita-scuro); font-size: 10pt; font-weight: 800; letter-spacing: 0.05mm; white-space: pre-wrap;
+  }
+  .scheda.foglio.formato-vita .s-note { background: transparent; border: none; padding: 0; margin: 2.2mm 0 0; color: #5d6e82; font-size: 8.3pt; line-height: 1.5; font-weight: 500; }
   .scheda.foglio.formato-vita .s-note strong { display: none; }
-  .scheda.foglio.formato-vita .s-ex-qr { align-self: end; width: 15mm; font-size: 5.5pt; }
-  .scheda.foglio.formato-vita .s-ex-qr img { width: 14mm; height: 14mm; }
-  .scheda.foglio.formato-vita .s-general { border-left: none; background: #edf3fb; }
+  .scheda.foglio.formato-vita .s-ex-qr { align-self: end; width: 14mm; font-size: 0; color: #8a9bb0; }
+  .scheda.foglio.formato-vita .s-ex-qr::after { content: "VIDEO"; display: block; font-size: 5.5pt; font-weight: 700; letter-spacing: 0.4mm; }
+  .scheda.foglio.formato-vita .s-ex-qr img { width: 13mm; height: 13mm; margin-bottom: 0.6mm; opacity: 0.92; }
+  .scheda.foglio.formato-vita .s-general { margin-top: 6mm; background: var(--vita-chiaro); border: none; border-radius: 3mm; padding: 3.5mm 5mm; }
+  .scheda.foglio.formato-vita .s-general-label { font-size: 6.5pt; letter-spacing: 0.6mm; color: var(--vita-scuro); }
+  .scheda.foglio.formato-vita .s-general p { font-size: 9pt; color: #3a4b5f; }
+  .scheda.foglio.formato-vita .s-foot-studio { margin-top: 6mm; border-top: 0.25mm solid var(--vita-linea); font-size: 7pt; letter-spacing: 0.25mm; color: #8a9bb0; }
 
   /* Poliambulatorio Moraschi: 6 blocchi per pagina (2 × 3), foto sopra */
   .scheda.foglio.formato-moraschi .s-cat-row { padding-top: 3mm; }
@@ -1449,7 +1467,7 @@
         <img class="s-head-logo" data-src="/img/vita-logo.png" alt="VITA">
         <div class="s-head-marchio"><span>Poliambulatorio</span><strong>Moraschi</strong></div>
         <div class="s-head-titoli">
-          <div class="s-head-titolo">Scheda esercizi</div>
+          <div class="s-head-titolo"><b>Scheda</b> esercizi</div>
           <div class="s-head-sotto" id="lblSottotitolo"></div>
         </div>
       </div>
