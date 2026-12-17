@@ -3105,5 +3105,173 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
   });
 </script>
+<style id="immaginiStyle">
+  .btn-giro-immagini { margin: 6px 0 10px; width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.06); color: #fff; font: 600 13px 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
+  .btn-giro-immagini:hover { background: rgba(255,255,255,0.12); }
+  .detail-immagine { margin-top: 14px; display: flex; gap: 12px; align-items: center; }
+  .detail-immagine img { width: 120px; height: 68px; object-fit: cover; border-radius: 8px; background: #111; }
+  .detail-immagine button { padding: 8px 12px; border-radius: 8px; border: 0; background: #f59e0b; color: #111; font-weight: 700; cursor: pointer; }
+  .img-picker-sfondo { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .img-picker { background: #141b2d; color: #fff; border-radius: 16px; padding: 20px; width: min(920px, 100%); max-height: 95vh; overflow: auto;
+    font-family: 'Plus Jakarta Sans', sans-serif; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+  .img-picker h3 { margin: 0 0 4px; font-size: 18px; }
+  .img-picker .sotto { margin: 0 0 14px; font-size: 13px; color: rgba(255,255,255,0.6); }
+  .img-picker .griglia { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .img-picker .griglia button { position: relative; padding: 0; border: 3px solid transparent; border-radius: 10px; overflow: hidden; background: #000; cursor: pointer; }
+  .img-picker .griglia button:hover, .img-picker .griglia button:focus { border-color: #f59e0b; outline: none; }
+  .img-picker .griglia button.attuale { border-color: #22c55e; }
+  .img-picker .griglia img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+  .img-picker .griglia span { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.7); padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  .img-picker .azioni { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+  .img-picker .azioni button { padding: 9px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #fff; cursor: pointer; font-weight: 600; }
+  .img-picker .stato { font-size: 13px; color: #fca5a5; margin-top: 10px; min-height: 18px; }
+</style>
+<script id="immaginiScript">
+(function () {
+  // Scelta rapida dell'immagine per la scheda cartacea: copertina o fotogrammi del video YouTube,
+  // salvata nel campo "Immagine" di Notion (vedi api/immagine.js).
+  const FOTOGRAMMI = [['hqdefault', 'Copertina'], ['hq1', 'Inizio'], ['hq2', 'Metà'], ['hq3', 'Fine']];
+  let coda = [], fatti = 0;
+
+  function fotogrammi(e) {
+    const id = idVideoYoutube(e && e.video);
+    return id ? FOTOGRAMMI.map(([f, nome]) => ({ url: `https://i.ytimg.com/vi/${id}/${f}.jpg`, nome })) : [];
+  }
+  function senzaImmagine() {
+    return (window.allExercises || allExercises || []).filter(e => !e.immagine && fotogrammi(e).length);
+  }
+  function aggiornaPulsante() {
+    const b = document.getElementById('btnGiroImmagini');
+    if (!b) return;
+    const n = senzaImmagine().length;
+    b.textContent = n ? `🖼 Scegli le immagini per la stampa (${n} senza)` : '🖼 Tutti gli esercizi hanno un\'immagine';
+    b.disabled = !n;
+  }
+  function chiudi() {
+    const s = document.getElementById('imgPickerSfondo');
+    if (s) s.remove();
+    document.removeEventListener('keydown', tasti);
+    coda = [];
+    aggiornaPulsante();
+  }
+  function tasti(ev) {
+    if (ev.key === 'Escape') return chiudi();
+    const s = document.getElementById('imgPickerSfondo');
+    if (!s) return;
+    if (/^[1-4]$/.test(ev.key)) { const b = s.querySelectorAll('.griglia button')[+ev.key - 1]; if (b) b.click(); }
+    if ((ev.key === 's' || ev.key === 'S') && coda.length) prossimo();
+  }
+  function prossimo() {
+    coda.shift();
+    if (coda.length) mostra(coda[0]); else { chiudi(); if (fatti) setNotionStatus(`Immagini salvate: ${fatti}.`); }
+  }
+
+  async function salva(e, url, stato) {
+    stato.textContent = 'Salvataggio su Notion...';
+    stato.style.color = 'rgba(255,255,255,0.6)';
+    try {
+      const r = await fetch('/api/immagine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: e.id, url }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || ('errore ' + r.status));
+      for (const lista of [allExercises, notionCache]) {
+        const x = (lista || []).find(v => v.id === e.id);
+        if (x) x.immagine = url;
+      }
+      try { localStorage.setItem('mb_libreria_cache_v1', JSON.stringify(notionCache)); } catch (err) {}
+      fatti++;
+      if (selectedExerciseId === e.id) renderDettaglioEsercizio(e.id);
+      if (coda.length) prossimo(); else chiudi();
+    } catch (err) {
+      stato.style.color = '#fca5a5';
+      stato.textContent = 'Non salvata: ' + err.message;
+    }
+  }
+
+  function mostra(e) {
+    let s = document.getElementById('imgPickerSfondo');
+    if (!s) {
+      s = document.createElement('div');
+      s.id = 'imgPickerSfondo';
+      s.className = 'img-picker-sfondo';
+      s.addEventListener('click', ev => { if (ev.target === s) chiudi(); });
+      document.body.appendChild(s);
+      document.addEventListener('keydown', tasti);
+    }
+    const immagini = fotogrammi(e);
+    const posizione = coda.length ? ` · ${fatti + 1} di ${fatti + coda.length}` : '';
+    s.innerHTML = `
+      <div class="img-picker" role="dialog" aria-label="Scegli immagine">
+        <h3>${escapeHtml(e.nome)}</h3>
+        <p class="sotto">Tocca l'immagine da usare nella scheda cartacea (oppure premi 1-4)${posizione}</p>
+        <div class="griglia">${immagini.map((im, i) => `
+          <button type="button" class="${e.immagine === im.url ? 'attuale' : ''}" data-url="${escapeAttr(im.url)}">
+            <img src="${escapeAttr(im.url)}" alt="${escapeAttr(im.nome)}" loading="eager"><span>${i + 1} · ${im.nome}</span>
+          </button>`).join('')}
+        </div>
+        <div class="stato" id="imgPickerStato"></div>
+        <div class="azioni">
+          ${coda.length ? '<button type="button" data-azione="salta">Salta (S)</button>' : ''}
+          <button type="button" data-azione="chiudi">${coda.length ? 'Fine' : 'Chiudi'}</button>
+        </div>
+      </div>`;
+    const stato = s.querySelector('#imgPickerStato');
+    s.querySelectorAll('.griglia button').forEach(b => b.addEventListener('click', () => salva(e, b.dataset.url, stato)));
+    const salta = s.querySelector('[data-azione="salta"]');
+    if (salta) salta.addEventListener('click', prossimo);
+    s.querySelector('[data-azione="chiudi"]').addEventListener('click', chiudi);
+  }
+
+  window.scegliImmagineEsercizio = function (id) {
+    const e = allExercises.find(v => v.id === id);
+    if (!e) return;
+    if (!fotogrammi(e).length) { alert('Questo esercizio non ha un video YouTube: carica la foto direttamente su Notion.'); return; }
+    coda = []; fatti = 0;
+    mostra(e);
+  };
+  window.avviaGiroImmagini = function () {
+    coda = senzaImmagine();
+    fatti = 0;
+    if (coda.length) mostra(coda[0]);
+  };
+
+  // Pulsante sopra i risultati della libreria
+  const status = document.getElementById('notionStatus');
+  if (status && !document.getElementById('btnGiroImmagini')) {
+    const b = document.createElement('button');
+    b.id = 'btnGiroImmagini';
+    b.type = 'button';
+    b.className = 'btn-giro-immagini';
+    b.addEventListener('click', () => window.avviaGiroImmagini());
+    status.insertAdjacentElement('afterend', b);
+  }
+  const filtriOriginali = window.applicaFiltri;
+  if (typeof filtriOriginali === 'function') {
+    window.applicaFiltri = function () { const r = filtriOriginali.apply(this, arguments); aggiornaPulsante(); return r; };
+  }
+
+  // Anteprima immagine e pulsante nel dettaglio dell'esercizio
+  const dettaglioOriginale = window.renderDettaglioEsercizio;
+  if (typeof dettaglioOriginale === 'function') {
+    window.renderDettaglioEsercizio = function (id) {
+      const r = dettaglioOriginale.apply(this, arguments);
+      const e = allExercises.find(v => v.id === id);
+      const card = document.querySelector('#exerciseDetail .exercise-detail-card');
+      if (e && card && fotogrammi(e).length) {
+        const img = immagineEsercizio({ immagine: e.immagine, link: e.video });
+        const div = document.createElement('div');
+        div.className = 'detail-immagine';
+        div.innerHTML = `${img ? `<img src="${escapeAttr(img)}" alt="">` : ''}
+          <div><div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:6px">${e.immagine ? 'Immagine per la stampa' : 'Ora in stampa: copertina del video'}</div>
+          <button type="button">${e.immagine ? 'Cambia immagine' : 'Scegli immagine'}</button></div>`;
+        div.querySelector('button').addEventListener('click', () => window.scegliImmagineEsercizio(id));
+        card.appendChild(div);
+      }
+      return r;
+    };
+  }
+  aggiornaPulsante();
+})();
+</script>
 </body>
 </html>
