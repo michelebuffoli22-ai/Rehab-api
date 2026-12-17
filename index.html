@@ -3132,21 +3132,55 @@ document.addEventListener('DOMContentLoaded', async function() {
   // Scelta rapida dell'immagine per la scheda cartacea: copertina o fotogrammi del video YouTube,
   // salvata nel campo "Immagine" di Notion (vedi api/immagine.js).
   const FOTOGRAMMI = [['hqdefault', 'Copertina'], ['hq1', 'Inizio'], ['hq2', 'Metà'], ['hq3', 'Fine']];
-  let coda = [], fatti = 0;
+  const FOTO_SITO = 'https://rehab-api-xi.vercel.app/img/esercizi/';
+  const CHIAVE_CONFRONTATI = 'mb_immagini_confrontate_v1';
+  let coda = [], fatti = 0, fotoSchede = {};
 
+  // Foto ricavate dalle schede cartacee (img/esercizi/indice.json: nome esercizio -> file)
+  fetch('/img/esercizi/indice.json').then(r => r.ok ? r.json() : {}).then(j => { fotoSchede = j || {}; aggiornaPulsante(); }).catch(() => {});
+
+  function fotoScheda(e) {
+    const f = e && fotoSchede[String(e.nome || '').trim()];
+    return f ? FOTO_SITO + f : '';
+  }
   function fotogrammi(e) {
     const id = idVideoYoutube(e && e.video);
     return id ? FOTOGRAMMI.map(([f, nome]) => ({ url: `https://i.ytimg.com/vi/${id}/${f}.jpg`, nome })) : [];
   }
+  // Tutte le immagini tra cui scegliere: prima la foto della scheda, poi i fotogrammi del video
+  function opzioni(e) {
+    const foto = fotoScheda(e);
+    return (foto ? [{ url: foto, nome: 'Foto scheda' }] : []).concat(fotogrammi(e));
+  }
+  function confrontati() {
+    try { return new Set(JSON.parse(localStorage.getItem(CHIAVE_CONFRONTATI) || '[]')); } catch (err) { return new Set(); }
+  }
+  function segnaConfrontato(id) {
+    const c = confrontati(); c.add(id);
+    try { localStorage.setItem(CHIAVE_CONFRONTATI, JSON.stringify([...c])); } catch (err) {}
+  }
+  function lista() { return allExercises || []; }
   function senzaImmagine() {
-    return (window.allExercises || allExercises || []).filter(e => !e.immagine && fotogrammi(e).length);
+    return lista().filter(e => !e.immagine && opzioni(e).length);
+  }
+  // Esercizi con foto della scheda E video: da confrontare una volta
+  function daConfrontare() {
+    const c = confrontati();
+    return lista().filter(e => fotoScheda(e) && fotogrammi(e).length && !c.has(e.id));
   }
   function aggiornaPulsante() {
     const b = document.getElementById('btnGiroImmagini');
-    if (!b) return;
-    const n = senzaImmagine().length;
-    b.textContent = n ? `🖼 Scegli le immagini per la stampa (${n} senza)` : '🖼 Tutti gli esercizi hanno un\'immagine';
-    b.disabled = !n;
+    if (b) {
+      const n = senzaImmagine().length;
+      b.textContent = n ? `🖼 Scegli le immagini per la stampa (${n} senza)` : '🖼 Tutti gli esercizi hanno un\'immagine';
+      b.disabled = !n;
+    }
+    const c = document.getElementById('btnConfrontaImmagini');
+    if (c) {
+      const n = daConfrontare().length;
+      c.textContent = `⚖️ Confronta foto della scheda e video (${n})`;
+      c.style.display = n ? '' : 'none';
+    }
   }
   function chiudi() {
     const s = document.getElementById('imgPickerSfondo');
@@ -3159,7 +3193,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     if (ev.key === 'Escape') return chiudi();
     const s = document.getElementById('imgPickerSfondo');
     if (!s) return;
-    if (/^[1-4]$/.test(ev.key)) { const b = s.querySelectorAll('.griglia button')[+ev.key - 1]; if (b) b.click(); }
+    if (/^[1-9]$/.test(ev.key)) { const b = s.querySelectorAll('.griglia button')[+ev.key - 1]; if (b) b.click(); }
     if ((ev.key === 's' || ev.key === 'S') && coda.length) prossimo();
   }
   function prossimo() {
@@ -3180,6 +3214,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       }
       try { localStorage.setItem('mb_libreria_cache_v1', JSON.stringify(notionCache)); } catch (err) {}
       fatti++;
+      if (fotoScheda(e) && fotogrammi(e).length) segnaConfrontato(e.id);
       if (selectedExerciseId === e.id) renderDettaglioEsercizio(e.id);
       if (coda.length) prossimo(); else chiudi();
     } catch (err) {
@@ -3198,12 +3233,12 @@ document.addEventListener('DOMContentLoaded', async function() {
       document.body.appendChild(s);
       document.addEventListener('keydown', tasti);
     }
-    const immagini = fotogrammi(e);
+    const immagini = opzioni(e);
     const posizione = coda.length ? ` · ${fatti + 1} di ${fatti + coda.length}` : '';
     s.innerHTML = `
       <div class="img-picker" role="dialog" aria-label="Scegli immagine">
         <h3>${escapeHtml(e.nome)}</h3>
-        <p class="sotto">Tocca l'immagine da usare nella scheda cartacea (oppure premi 1-4)${posizione}</p>
+        <p class="sotto">Tocca l'immagine da usare nella scheda cartacea (oppure premi 1-${immagini.length})${posizione}</p>
         <div class="griglia">${immagini.map((im, i) => `
           <button type="button" class="${e.immagine === im.url ? 'attuale' : ''}" data-url="${escapeAttr(im.url)}">
             <img src="${escapeAttr(im.url)}" alt="${escapeAttr(im.nome)}" loading="eager"><span>${i + 1} · ${im.nome}</span>
@@ -3225,12 +3260,17 @@ document.addEventListener('DOMContentLoaded', async function() {
   window.scegliImmagineEsercizio = function (id) {
     const e = allExercises.find(v => v.id === id);
     if (!e) return;
-    if (!fotogrammi(e).length) { alert('Questo esercizio non ha un video YouTube: carica la foto direttamente su Notion.'); return; }
+    if (!opzioni(e).length) { alert('Per questo esercizio non ci sono foto né video YouTube: carica la foto direttamente su Notion.'); return; }
     coda = []; fatti = 0;
     mostra(e);
   };
   window.avviaGiroImmagini = function () {
     coda = senzaImmagine();
+    fatti = 0;
+    if (coda.length) mostra(coda[0]);
+  };
+  window.avviaConfrontoImmagini = function () {
+    coda = daConfrontare();
     fatti = 0;
     if (coda.length) mostra(coda[0]);
   };
@@ -3244,6 +3284,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     b.className = 'btn-giro-immagini';
     b.addEventListener('click', () => window.avviaGiroImmagini());
     status.insertAdjacentElement('afterend', b);
+    const c = document.createElement('button');
+    c.id = 'btnConfrontaImmagini';
+    c.type = 'button';
+    c.className = 'btn-giro-immagini';
+    c.style.display = 'none';
+    c.addEventListener('click', () => window.avviaConfrontoImmagini());
+    b.insertAdjacentElement('afterend', c);
   }
   const filtriOriginali = window.applicaFiltri;
   if (typeof filtriOriginali === 'function') {
@@ -3257,8 +3304,8 @@ document.addEventListener('DOMContentLoaded', async function() {
       const r = dettaglioOriginale.apply(this, arguments);
       const e = allExercises.find(v => v.id === id);
       const card = document.querySelector('#exerciseDetail .exercise-detail-card');
-      if (e && card && fotogrammi(e).length) {
-        const img = immagineEsercizio({ immagine: e.immagine, link: e.video });
+      if (e && card && opzioni(e).length) {
+        const img = e.immagine || fotoScheda(e) || immagineEsercizio({ immagine: '', link: e.video });
         const div = document.createElement('div');
         div.className = 'detail-immagine';
         div.innerHTML = `${img ? `<img src="${escapeAttr(img)}" alt="">` : ''}
