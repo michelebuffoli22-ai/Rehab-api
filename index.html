@@ -1110,6 +1110,7 @@
 <script>
   // Link inviato al paziente: mostra solo la scheda (prima che la pagina venga disegnata)
   if (window.location.hash.indexOf('#s=') === 0 || /^\/s\/[A-Za-z0-9]+\/?$/.test(window.location.pathname)) document.documentElement.classList.add('modo-paziente');
+  else if (/^\/scheda\/?$/.test(window.location.pathname)) window.location.replace('/');
 </script>
 </head>
 <body>
@@ -2999,7 +3000,7 @@ document.addEventListener('DOMContentLoaded', async function() {
   // Link lungo: tutta la scheda dentro il link (funziona sempre, nessun archivio)
   async function creaLinkLungo() {
     const codice = await comprimiTesto(JSON.stringify(statoPerLink()));
-    return window.location.origin + '/' + LINK_PREFISSO + codice;
+    return window.location.origin + '/scheda' + LINK_PREFISSO + codice;
   }
 
   // Link corto: esercizi salvati nell'archivio del sito, nel link solo codice e nome.
