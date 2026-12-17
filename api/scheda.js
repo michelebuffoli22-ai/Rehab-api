@@ -2,7 +2,7 @@ import { put, get } from "@vercel/blob";
 import crypto from "crypto";
 
 // Archivio delle schede inviate come link corto (/s/<codice>).
-// Si salvano SOLO esercizi, dosaggi, note e categoria: nome e diagnosi del
+// Si salvano SOLO esercizi, dosaggi, note, categoria e studio (formato): nome e diagnosi del
 // paziente non arrivano mai qui (il nome resta nel link, dopo il "#").
 
 const MAX_BYTE = 30000;
@@ -59,6 +59,7 @@ function pulisci(p) {
     v: 1,
     t: testo(p.t, 20),
     c: testo(p.c, 20),
+    f: ["personale", "vita", "moraschi"].includes(p.f) ? p.f : "personale",
     g: testo(p.g, 4000),
     e: p.e.map((r) => (Array.isArray(r) ? r.slice(0, 7).map((x) => testo(x)) : [])),
   };
