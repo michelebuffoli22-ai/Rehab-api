@@ -1,11 +1,13 @@
 import notion from "../lib/notion.js";
 
 // Salva nel campo "Immagine" di Notion l'immagine scelta per un esercizio.
-// Accetta solo le immagini di YouTube (copertina o fotogrammi del video) o un link https,
+// Accetta solo le immagini di YouTube (copertina o fotogrammi del video) o le foto in img/esercizi del sito,
 // e lo salva come link esterno, che non scade come i file caricati su Notion.
 // Protetta dalla password del gestionale (middleware.js).
 const ID_PAGINA = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 const YOUTUBE = /^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{6,20}\/(hqdefault|hq1|hq2|hq3|maxresdefault)\.jpg$/;
+// Foto degli esercizi pubblicate nel sito stesso (cartella img/esercizi)
+const FOTO_SITO = /^https:\/\/rehab-api-xi\.vercel\.app\/img\/esercizi\/[a-z0-9-]{1,120}\.(jpg|jpeg|png|webp)$/;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -16,7 +18,7 @@ export default async function handler(req, res) {
   const id = String(body.id || "");
   const url = String(body.url || "");
   if (!ID_PAGINA.test(id)) return res.status(400).json({ error: "Esercizio non valido" });
-  if (url && !YOUTUBE.test(url)) return res.status(400).json({ error: "Immagine non valida" });
+  if (url && !YOUTUBE.test(url) && !FOTO_SITO.test(url)) return res.status(400).json({ error: "Immagine non valida" });
 
   try {
     await notion.pages.update({

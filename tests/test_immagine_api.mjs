@@ -30,6 +30,8 @@ r = res(); await handler({ method: "POST", body: { id: ID, url: "https://i.ytimg
 r = res(); await handler({ method: "POST", body: { id: ID, url: URL_OK } }, r);
 const c = finto.chiamate[0];
 ok(r.code === 200 && c.page_id === ID && c.properties.Immagine.files[0].external.url === URL_OK, "salva il link esterno nel campo Immagine");
+r = res(); await handler({ method: "POST", body: { id: ID, url: "https://rehab-api-xi.vercel.app/img/esercizi/clamshell-conchiglia.jpg" } }, r); ok(r.code === 200, "foto del sito img/esercizi accettata");
+r = res(); await handler({ method: "POST", body: { id: ID, url: "https://rehab-api-xi.vercel.app/img/esercizi/../x.jpg" } }, r); ok(r.code === 400, "percorso furbo rifiutato");
 finto.impostaErrore(Object.assign(new Error("no"), { code: "restricted_resource", status: 403 }));
 r = res(); await handler({ method: "POST", body: { id: ID, url: URL_OK } }, r); ok(r.code === 403 && /permesso/.test(r.body.error), "senza permesso di scrittura: messaggio chiaro");
 fs.rmSync(dir, { recursive: true, force: true });
