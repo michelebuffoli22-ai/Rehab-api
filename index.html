@@ -1165,7 +1165,7 @@
   .scheda.foglio.formato-vita .s-ex.senza-foto.senza-qr {
     counter-increment: es; display: grid; grid-template-columns: minmax(0, 1fr) 14mm; column-gap: 3mm;
     grid-template-areas: "top top" "foto foto" "dose qr" "note qr"; grid-template-rows: auto auto auto 1fr;
-    height: 113mm; box-sizing: border-box; padding: 4mm 4mm 3.5mm; background: #fff;
+    height: 104mm; box-sizing: border-box; padding: 4mm 4mm 3.5mm; background: #fff;
     border: 0.25mm solid var(--vita-linea); border-radius: 3.5mm; box-shadow: 0 0.6mm 2mm rgba(36, 71, 107, 0.06);
   }
   .scheda.foglio.formato-vita .s-ex-top { background: none; border-radius: 0; padding: 0; margin: 0 0 3mm; }
@@ -1175,7 +1175,7 @@
   .scheda.foglio.formato-vita .s-ex-name::before {
     content: counter(es, decimal-leading-zero); flex: none; font-size: 17pt; font-weight: 300; color: var(--vita); letter-spacing: -0.2mm; line-height: 1; margin: 0;
   }
-  .scheda.foglio.formato-vita .s-ex-foto { width: auto; height: 63mm; background: var(--vita-chiaro); border: none; border-radius: 2.5mm; }
+  .scheda.foglio.formato-vita .s-ex-foto { width: auto; height: 57mm; background: var(--vita-chiaro); border: none; border-radius: 2.5mm; }
   .scheda.foglio.formato-vita .s-ex-foto img { inset: 2.5mm; width: calc(100% - 5mm); height: calc(100% - 5mm); }
   .scheda.foglio.formato-vita .s-ex.senza-foto .s-ex-top, .scheda.foglio.formato-vita .s-ex.senza-foto .s-note { margin-right: 0; }
   .scheda.foglio.formato-vita .s-reps { display: none; }
@@ -1188,10 +1188,10 @@
   .scheda.foglio.formato-vita .s-ex-qr { align-self: end; width: 14mm; font-size: 0; color: #8a9bb0; }
   .scheda.foglio.formato-vita .s-ex-qr::after { content: "VIDEO"; display: block; font-size: 5.5pt; font-weight: 700; letter-spacing: 0.4mm; }
   .scheda.foglio.formato-vita .s-ex-qr img { width: 13mm; height: 13mm; margin-bottom: 0.6mm; opacity: 0.92; }
-  .scheda.foglio.formato-vita .s-general { margin-top: 6mm; background: var(--vita-chiaro); border: none; border-radius: 3mm; padding: 3.5mm 5mm; }
+  .scheda.foglio.formato-vita .s-general { margin-top: 5mm; background: var(--vita-chiaro); border: none; border-radius: 3mm; padding: 3.5mm 5mm; }
   .scheda.foglio.formato-vita .s-general-label { font-size: 6.5pt; letter-spacing: 0.6mm; color: var(--vita-scuro); }
   .scheda.foglio.formato-vita .s-general p { font-size: 9pt; color: #3a4b5f; }
-  .scheda.foglio.formato-vita .s-foot-studio { margin-top: 6mm; border-top: 0.25mm solid var(--vita-linea); font-size: 7pt; letter-spacing: 0.25mm; color: #8a9bb0; }
+  .scheda.foglio.formato-vita .s-foot-studio { margin-top: 4mm; border-top: 0.25mm solid var(--vita-linea); font-size: 7pt; letter-spacing: 0.25mm; color: #8a9bb0; }
 
   /* Poliambulatorio Moraschi: 6 blocchi per pagina (2 × 3), foto sopra */
   .scheda.foglio.formato-moraschi .s-cat-row { padding-top: 3mm; }
@@ -1222,6 +1222,57 @@
 
   /* Numero di pagina in basso a destra (browser che lo supportano, es. Chrome) */
   @page { @bottom-right { content: counter(page) " / " counter(pages); font-family: sans-serif; font-size: 7.5pt; color: #64748b; } }
+
+  /* ── Riquadro paziente (VITA) ── */
+  .scheda.foglio.formato-vita .s-patient-band {
+    margin: 5mm 0 0; padding: 3.5mm 5mm; border: 0.25mm solid var(--vita-linea); border-radius: 3mm; background: var(--vita-chiaro);
+    align-items: center;
+  }
+  .scheda.foglio.formato-vita .s-pdiag { display: block; font-size: 9pt; color: #4f6378; margin-top: 0.8mm; font-weight: 600; }
+  .scheda.foglio.formato-vita .s-pdiag::before { content: "PATOLOGIA  "; font-size: 6.5pt; font-weight: 700; letter-spacing: 0.5mm; color: #8a9bb0; }
+  .scheda.foglio.formato-vita .s-pdate { align-self: flex-start; }
+
+  /* ── Testi lunghi: prima si rimpicciolisce, poi si chiede un riassunto ── */
+  .scheda.foglio .s-ex { position: relative; }
+  .scheda.foglio .s-ex.testo-lungo .s-note { font-size: 7.4pt; line-height: 1.38; }
+  .scheda.foglio.formato-vita .s-ex.troppo-lungo, .scheda.foglio.formato-moraschi .s-ex.troppo-lungo { height: auto; min-height: 104mm; }
+  .scheda.foglio.formato-moraschi .s-ex.troppo-lungo { min-height: 80mm; }
+  .testo-avviso { position: absolute; top: -2.6mm; right: 3mm; z-index: 3; border: none; cursor: pointer; font: 700 10px/1 'Plus Jakarta Sans', sans-serif;
+    background: #f59e0b; color: #1c1300; padding: 5px 9px; border-radius: 99px; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+  .testo-avviso.ok { background: #e6f4ea; color: #1e6b34; }
+  @media print { .testo-avviso { display: none !important; } }
+
+  /* Finestra di verifica del riassunto */
+  .riassunto-modal { position: fixed; inset: 0; z-index: 560; display: none; align-items: center; justify-content: center; background: rgba(2,6,15,0.72); padding: 20px; }
+  .riassunto-modal.open { display: flex; }
+  .riassunto-box { background: var(--sidebar, #0f1b33); color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; width: min(620px, 100%); padding: 22px; box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+  .riassunto-box h3 { font-size: 16px; margin: 0 0 4px; }
+  .riassunto-box .sotto { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 12px; line-height: 1.5; }
+  .riassunto-box .originale { font-size: 11.5px; line-height: 1.5; color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 12px; max-height: 130px; overflow: auto; margin-bottom: 10px; }
+  .riassunto-box textarea { width: 100%; min-height: 96px; box-sizing: border-box; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.07); color: #fff; font: 13px/1.5 'Plus Jakarta Sans', sans-serif; padding: 10px 12px; }
+  .riassunto-box .conta { font-size: 11px; color: rgba(255,255,255,0.5); margin: 4px 0 14px; text-align: right; }
+  .riassunto-box .conta.oltre { color: #fbbf24; }
+  .riassunto-azioni { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .riassunto-azioni button { border: none; border-radius: 10px; padding: 10px 14px; font: 700 13px 'Plus Jakarta Sans', sans-serif; cursor: pointer; background: rgba(255,255,255,0.08); color: #fff; }
+  .riassunto-azioni button.primario { background: #2563c7; }
+  @media print { .riassunto-modal { display: none !important; } }
+
+  /* ── Scala del dolore (Pain Monitoring Model) ── */
+  .pm-scelta { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+  .pm-scelta label { display: flex; align-items: center; gap: 8px; }
+  .pm-scelta select { font-family: inherit; font-size: 12px; background: rgba(255,255,255,0.06); color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 4px 6px; }
+  .pm-scelta select option { color: #0a1630; }
+  .s-pm { display: none; }
+  .scheda.foglio .s-pm.attivo { display: block; margin-top: 4mm; padding: 3mm 4.5mm; border: 0.3mm solid #f3c98b; border-radius: 3mm; background: #fffaf1; break-inside: avoid; color: #1c2a3a; }
+  .s-pm h4 { margin: 0 0 2mm; font-size: 9.5pt; font-weight: 800; color: #1c2a3a; }
+  .s-pm .pm-scala { display: grid; grid-template-columns: repeat(11, 1fr); gap: 1mm; }
+  .s-pm .pm-scala span { text-align: center; font-size: 9pt; font-weight: 800; color: #fff; padding: 1.1mm 0; border-radius: 1mm; }
+  .s-pm .pm-verde { background: #5a9e6f; } .s-pm .pm-giallo { background: #e0a83a; } .s-pm .pm-rosso { background: #c85a4f; }
+  .s-pm .pm-legenda { display: grid; grid-template-columns: repeat(11, 1fr); margin-top: 1mm; font-size: 7pt; font-weight: 700; }
+  .s-pm .pm-legenda div { text-align: center; }
+  .s-pm .pm-legenda .v { color: #3d7a50; } .s-pm .pm-legenda .g { color: #a7731b; } .s-pm .pm-legenda .r { color: #a5433a; }
+  .s-pm p { margin: 1.8mm 0 0; font-size: 7.8pt; line-height: 1.4; color: #3a4b5f; }
+  .s-pm p strong { color: #1c2a3a; }
 </style>
 <style id="schedaLinkStyle">
   /* ── FINESTRA INVIO LINK ── */
@@ -1424,6 +1475,14 @@
       <div class="form-group">
         <textarea id="noteGenerali" placeholder="Inserisci qui raccomandazioni, indicazioni sui carichi o consigli per lo stile di vita quotidiano..." oninput="aggiorna()"></textarea>
       </div>
+      <div class="pm-scelta">
+        <label><input type="checkbox" id="pmAttivo" onchange="aggiorna()"> Scala del dolore in fondo (Pain Monitoring Model)</label>
+        <label>Dolore accettabile fino a
+          <select id="pmSoglia" onchange="aggiorna()">
+            <option value="2">2/10</option><option value="3">3/10</option><option value="4" selected>3–4/10</option><option value="5">5/10</option>
+          </select>
+        </label>
+      </div>
     </div>
   </div>
 
@@ -1499,6 +1558,7 @@
         </div>
         <div class="s-footer-phone">Michele Buffoli — Tel: 333 4763406</div>
       </div>
+      <div class="s-pm" id="pmBox"></div>
       <div class="s-foot-studio" id="lblFootStudio"></div>
 
     </div>
@@ -1586,7 +1646,8 @@
       link: block.querySelector('.ex-input-link')?.value || '',
       note: block.querySelector('.ex-input-note')?.value || '',
       immagine: block.querySelector('.ex-input-image')?.value || '',
-      ritaglio: block.querySelector('.ex-input-crop')?.value || ''
+      ritaglio: block.querySelector('.ex-input-crop')?.value || '',
+      notaBreve: block.querySelector('.ex-input-short')?.value || ''
     }));
   }
 
@@ -1931,7 +1992,7 @@ function esercizioGiaPresente(nome){
     aggiorna();
   }
 
-  function aggiungiEsercizioStrutturato(nome, ser, rep, rec, link, note, immagine, ritaglio) {
+  function aggiungiEsercizioStrutturato(nome, ser, rep, rec, link, note, immagine, ritaglio, notaBreve) {
     syncExCountFromDom();
     exCount++;
     const id = exCount;
@@ -1973,6 +2034,7 @@ function esercizioGiaPresente(nome){
       </div>
       <input type="hidden" class="ex-input-image" value="${escapeAttr(immagine || '')}">
       <input type="hidden" class="ex-input-crop" value="${escapeAttr(ritaglio || '')}">
+      <input type="hidden" class="ex-input-short" value="${escapeAttr(notaBreve || '')}">
     `;
     container.appendChild(block);
   }
@@ -2404,6 +2466,8 @@ function renderDettaglioEsercizio(id){
       const sch = doc.getElementById('scheda');
       if (sch) sch.classList.remove('foglio', 'anteprima-cartacea');
       doc.querySelectorAll('.s-ex-print-image, .s-ex-dose, .s-head-studio, .s-foot-studio').forEach(el => el.remove());
+      doc.querySelectorAll('.s-note[data-completa]').forEach(n => { n.innerHTML = n.dataset.completa; n.removeAttribute('data-completa'); });
+      doc.querySelectorAll('.s-pm, .testo-avviso').forEach(el => el.remove());
       doc.querySelectorAll('.s-ex').forEach(el => el.classList.remove('senza-foto', 'senza-qr'));
 
       // Replace schedaHtml with the modified copy (only for export)
@@ -2482,6 +2546,13 @@ document.addEventListener('DOMContentLoaded', async function() {
           const reps0 = node.querySelector('.s-reps');
           if (reps0) node.insertBefore(dose, reps0); else node.appendChild(dose);
         }
+        const breve = String(e.notaBreve || '').trim();
+        const nota = node.querySelector('.s-note');
+        if (breve && nota && !nota.dataset.completa) {
+          nota.dataset.completa = nota.innerHTML;
+          nota.innerHTML = '<strong>📌 Focus Esecuzione:</strong>' + escapeHtml(breve);
+          nota.classList.add('riassunta');
+        }
         if (!imgUrl && !qr) return;
         const wrapper = document.createElement('div');
         wrapper.className = 's-ex-print-image';
@@ -2505,6 +2576,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         if (reps) node.insertBefore(wrapper, reps);
         else node.appendChild(wrapper);
       });
+      if (typeof verificaTestiLunghi === 'function') verificaTestiLunghi();
     } catch(e) { console.error(e); }
     return Promise.all(attese);
   }
@@ -2513,7 +2585,9 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Nell'anteprima cartacea immagini e QR restano visibili anche dopo la stampa
     if (document.getElementById('scheda').classList.contains('anteprima-cartacea')) return;
     document.getElementById('scheda').classList.remove('foglio');
-    document.querySelectorAll('.s-ex-print-image, .s-ex-dose').forEach(el => el.remove());
+    document.querySelectorAll('.s-ex-print-image, .s-ex-dose, .testo-avviso').forEach(el => el.remove());
+    document.querySelectorAll('#sExContainer .s-note[data-completa]').forEach(n => { n.innerHTML = n.dataset.completa; delete n.dataset.completa; n.classList.remove('riassunta'); });
+    document.querySelectorAll('#sExContainer .s-ex').forEach(el => el.classList.remove('testo-lungo', 'troppo-lungo'));
     document.querySelectorAll('#sExContainer .s-ex').forEach(el => el.classList.remove('senza-foto', 'senza-qr'));
   }
 
@@ -2705,6 +2779,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       categoria: currentCategory,
       note: document.getElementById('noteGenerali').value,
       formato: typeof formatoStampa === 'function' ? formatoStampa() : 'personale',
+      pm: document.getElementById('pmAttivo').checked ? document.getElementById('pmSoglia').value : '',
       esercizi: raccogliEsercizi()
     };
   }
@@ -2718,6 +2793,8 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById('pData').value = s.data || archOggiIso();
     document.getElementById('noteGenerali').value = s.note || '';
     if (s.formato && typeof setFormatoStampa === 'function') setFormatoStampa(s.formato);
+    document.getElementById('pmAttivo').checked = !!s.pm;
+    if (s.pm) document.getElementById('pmSoglia').value = s.pm;
 
     const lista = document.getElementById('exList');
     lista.innerHTML = '';
@@ -2728,7 +2805,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       const daLibreria = (typeof allExercises !== 'undefined' ? allExercises : [])
         .find(x => archNorm(x.nome) === archNorm(e.name));
       const immagine = (daLibreria && daLibreria.immagine) || e.immagine || '';
-      aggiungiEsercizioStrutturato(e.name || '', e.ser || '', e.rep || '', e.rec || '', e.link || '', e.note || '', immagine, e.ritaglio || '');
+      aggiungiEsercizioStrutturato(e.name || '', e.ser || '', e.rep || '', e.rec || '', e.link || '', e.note || '', immagine, e.ritaglio || '', e.notaBreve || '');
     });
 
     const cat = ['rehab', 'sport', 'pain'].includes(s.categoria) ? s.categoria : 'rehab';
@@ -3719,6 +3796,8 @@ document.addEventListener('DOMContentLoaded', async function() {
     const piede = document.getElementById('lblFootStudio');
     if (piede) piede.textContent = FORMATI[f].piede;
     if (typeof aggiornaStatoArchivio === 'function') { try { aggiornaStatoArchivio(); } catch (e) {} }
+    if (typeof aggiornaSottotitolo === 'function') aggiornaSottotitolo();
+    if (window.verificaTestiLunghi) requestAnimationFrame(() => window.verificaTestiLunghi());
   };
 
   function aggiornaSottotitolo() {
@@ -3726,7 +3805,8 @@ document.addEventListener('DOMContentLoaded', async function() {
     if (!el) return;
     const diag = (document.getElementById('pDiagnosi') || {}).value || '';
     const badge = (document.getElementById('lblBadge') || {}).innerText || '';
-    el.textContent = diag.trim() ? diag.trim() : badge.replace(/\s*-\s*/g, '  •  ');
+    const vita = formatoAttuale === 'vita';
+    el.textContent = (vita || !diag.trim()) ? badge.replace(/\s*-\s*/g, '  •  ') : diag.trim();
   }
   if (typeof aggiorna === 'function') {
     const primaS = aggiorna;
@@ -3734,6 +3814,133 @@ document.addEventListener('DOMContentLoaded', async function() {
   }
   window.setFormatoStampa(formatoAttuale);
   aggiornaSottotitolo();
+
+  /* ── Testi lunghi ──
+     Se la nota non sta nel riquadro: prima si rimpicciolisce il carattere; se ancora non basta
+     compare l'avviso "Testo lungo" con una proposta di riassunto da verificare (salvata a parte,
+     la nota completa resta nella scheda digitale). */
+  const MAX_BREVE = 230;
+  function sfora(node) { return node.scrollHeight > node.clientHeight + 2; }
+
+  window.verificaTestiLunghi = function () {
+    const scheda = document.getElementById('scheda');
+    if (!scheda || !scheda.classList.contains('foglio')) return;
+    const fissa = /formato-(vita|moraschi)/.test(scheda.className);
+    const esercizi = raccogliEsercizi();
+    scheda.querySelectorAll('#sExContainer .s-ex').forEach((node, i) => {
+      node.classList.remove('testo-lungo', 'troppo-lungo');
+      node.querySelectorAll('.testo-avviso').forEach(el => el.remove());
+      const e = esercizi[i] || {};
+      let lungo = false;
+      if (fissa) {
+        if (sfora(node)) { node.classList.add('testo-lungo'); if (sfora(node)) { node.classList.add('troppo-lungo'); lungo = true; } }
+      } else if (String(e.note || '').length > 420) {
+        lungo = true;
+      }
+      if (lungo || e.notaBreve) {
+        const bt = document.createElement('button');
+        bt.type = 'button';
+        bt.className = 'testo-avviso' + (e.notaBreve && !lungo ? ' ok' : '');
+        bt.textContent = e.notaBreve ? (lungo ? '✂ Riassunto ancora lungo' : '✓ Riassunto verificato') : '✂ Testo lungo: riassumi';
+        bt.title = 'Verifica il testo che verrà stampato';
+        bt.addEventListener('click', ev => { ev.stopPropagation(); apriRiassunto(i); });
+        node.appendChild(bt);
+      }
+    });
+  };
+
+  // Riassunto automatico: tiene le frasi principali, toglie le parentesi, accorcia se serve.
+  window.riassumiTesto = function (testo, max) {
+    max = max || MAX_BREVE;
+    let t = String(testo || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+    if (t.length <= max) return t;
+    const frasi = t.match(/[^.!?;]+[.!?;]?/g) || [t];
+    let out = '';
+    for (const f of frasi.map(x => x.trim()).filter(Boolean)) {
+      const prova = out ? out + ' ' + f : f;
+      if (prova.length > max) break;
+      out = prova;
+    }
+    if (!out) {
+      const taglio = t.slice(0, max);
+      const p = Math.max(taglio.lastIndexOf(','), taglio.lastIndexOf(' '));
+      out = taglio.slice(0, p > max * 0.6 ? p : max).replace(/[,;:\s]+$/, '') + '…';
+    }
+    return out.replace(/;$/, '.');
+  };
+
+  function modalRiassunto() {
+    let m = document.getElementById('riassuntoModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'riassuntoModal';
+    m.className = 'riassunto-modal';
+    m.innerHTML = `<div class="riassunto-box" role="dialog" aria-modal="true">
+      <h3>Testo lungo: verifica il riassunto</h3>
+      <div class="sotto"></div>
+      <div class="originale"></div>
+      <textarea></textarea>
+      <div class="conta"></div>
+      <div class="riassunto-azioni">
+        <button type="button" data-a="togli">Stampa il testo intero</button>
+        <button type="button" data-a="annulla">Annulla</button>
+        <button type="button" data-a="ok" class="primario">Usa questo testo</button>
+      </div></div>`;
+    document.body.appendChild(m);
+    m.addEventListener('click', ev => { if (ev.target === m) m.classList.remove('open'); });
+    return m;
+  }
+
+  function apriRiassunto(i) {
+    const blocco = document.querySelectorAll('#exList .ex-block')[i];
+    if (!blocco) return;
+    const e = raccogliEsercizi()[i] || {};
+    const campo = blocco.querySelector('.ex-input-short');
+    const m = modalRiassunto();
+    m.querySelector('.sotto').innerHTML = `<strong>${escapeHtml(e.name || 'Esercizio')}</strong>: la nota non entra nel riquadro del foglio. Qui sotto c'è una versione breve proposta in automatico: controllala e correggila se serve. Sulla scheda digitale resta il testo completo.`;
+    m.querySelector('.originale').textContent = e.note || '';
+    const ta = m.querySelector('textarea');
+    ta.value = e.notaBreve || riassumiTesto(e.note);
+    const conta = m.querySelector('.conta');
+    const aggiornaConta = () => { conta.textContent = `${ta.value.length} caratteri (consigliati al massimo ${MAX_BREVE})`; conta.classList.toggle('oltre', ta.value.length > MAX_BREVE); };
+    ta.oninput = aggiornaConta; aggiornaConta();
+    m.querySelectorAll('.riassunto-azioni button').forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.a === 'ok') campo.value = ta.value.trim();
+        if (b.dataset.a === 'togli') campo.value = '';
+        m.classList.remove('open');
+        if (b.dataset.a !== 'annulla') aggiorna();
+      };
+    });
+    m.classList.add('open');
+    ta.focus();
+  }
+
+  /* ── Scala del dolore (Pain Monitoring Model) ── */
+  function disegnaPM() {
+    const box = document.getElementById('pmBox');
+    const attivo = document.getElementById('pmAttivo');
+    if (!box || !attivo) return;
+    box.classList.toggle('attivo', attivo.checked);
+    if (!attivo.checked) { box.innerHTML = ''; return; }
+    const v = document.getElementById('pmSoglia').value;
+    const soglia = parseInt(v, 10);
+    const testo = v === '4' ? '3–4' : String(soglia);
+    const gialloDa = v === '4' ? 3 : soglia;
+    const classe = n => n < gialloDa ? 'pm-verde' : (n <= soglia ? 'pm-giallo' : 'pm-rosso');
+    const celle = Array.from({ length: 11 }, (_, n) => `<span class="${classe(n)}">${n}</span>`).join('');
+    const pos = (n, cls, txt) => `<div class="${cls}" style="grid-column:${n + 1} / span ${Math.min(3, 11 - n)}">${txt}</div>`;
+    box.innerHTML = `<h4>Gestione del dolore: resta entro ${testo} su 10</h4>
+      <div class="pm-scala">${celle}</div>
+      <div class="pm-legenda">${pos(0, 'v', 'nessun problema')}${pos(gialloDa, 'g', 'accettabile')}${pos(Math.min(10, soglia + 2), 'r', 'troppo: riduci')}</div>
+      <p>Durante gli esercizi un fastidio fino a <strong>${testo}/10</strong> è accettabile e non è pericoloso. Il dolore deve tornare ai valori abituali <strong>entro il giorno dopo</strong>.</p>
+      <p>Se supera ${testo}/10 o il giorno dopo stai peggio: <strong>riduci</strong> ripetizioni, ampiezza o carico, senza fermarti del tutto. Quando per alcuni giorni resta sotto ${gialloDa}/10, puoi <strong>aumentare</strong> gradualmente.</p>`;
+  }
+  if (typeof aggiorna === 'function') {
+    const primaPM = aggiorna;
+    aggiorna = function () { const r = primaPM.apply(this, arguments); disegnaPM(); return r; };
+  }
+  disegnaPM();
 })();
 </script>
 </body>
