@@ -37,6 +37,10 @@
   </form>
   <script>
     if (/[?&]errore=1/.test(location.search)) document.getElementById('errore').classList.add('si');
+    // Link con una scheda da aprire nel gestionale (#m=...): lo conservo fino a dopo l'accesso
+    try {
+      if (location.hash.indexOf('#m=') === 0) sessionStorage.setItem('mb_bozza_dopo_accesso', location.hash);
+    } catch (e) {}
   </script>
 </body>
 </html>
