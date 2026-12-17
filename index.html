@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Generatore Schede – Michele Buffoli</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     /* TEMA DEFAULT (Riabilitazione) */
@@ -767,7 +767,7 @@
   .s-footer-phone { text-align: center; font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.5); border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px; letter-spacing: 0.5px; }
 
   /* Layout di stampa */
-  @page { size: A4 portrait; margin: 16mm 14mm; }
+  @page { size: A4 portrait; margin: 10mm 11mm 10mm; }
   @media print {
     html, body {
       width: 100% !important;
@@ -802,62 +802,13 @@
       overflow: visible !important;
     }
 
-    /* Regole di impaginazione: mantenere insieme le singole card quando possibile */
-    .s-ex,
-    .s-ex-top,
-    .s-reps,
-    .s-note,
-    .s-general,
-    .s-footer {
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    /* Riduzioni verticali compatte per la stampa */
-    .s-header { padding: 14px 16px 9px !important; }
-    .s-patient-band { margin: 6px 14px 0 !important; padding: 8px 12px !important; }
-    .s-cat-row { padding: 6px 12px 2px !important; gap: 6px !important; }
-    .s-exercises { padding: 6px 12px !important; gap: 5px !important; }
-    .s-ex-top { padding: 8px 12px 4px !important; }
-    .s-reps { padding: 0 12px 6px !important; gap: 3px !important; }
-    .s-rep { padding: 4px 3px !important; }
-    .s-note { margin: 3px 12px 6px !important; padding: 6px 8px !important; }
-    .s-general { margin: 6px 12px 10px !important; padding: 8px 10px !important; }
-    .s-footer { padding: 8px 12px !important; gap: 4px !important; }
-
-    .s-header, .s-footer { background: #f1f5f9 !important; border-color: #cbd5e1 !important; }
-    .s-name, .s-ex-name, .s-rep-value { color: black !important; }
-    .s-ex-num { color: #1e293b !important; }
-    .s-patient-band, .s-ex, .s-rep { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: black !important; }
-    .s-rep.is-timer { border-style: solid !important; border-color: #cbd5e1 !important; background: #f8fafc !important; }
-    
-    .s-note { 
-      background: #f1f5f9 !important; 
-      border: 1px solid #94a3b8 !important; 
-      border-left: 4px solid #0f172a !important; 
-      color: black !important; 
-    }
-    .s-note strong { color: black !important; font-weight: 800 !important; }
-    
-    .s-general { 
-      background: #f8fafc !important; 
-      border: 1px solid #94a3b8 !important; 
-      border-left: 6px solid #0f172a !important; 
-    }
-    .s-general-label { color: black !important; font-weight: 800 !important; }
-    .s-general p { color: black !important; font-weight: 600 !important; }
-
-    .s-pname, .s-pdiag, .s-pdate, .s-rep-label, .s-rep-unit, .s-studio-item strong, .s-role, .s-phone, .s-footer-phone { color: black !important; }
+    /* L'aspetto del foglio stampato è nello stile "foglioStyle" (classe .foglio) */
     .s-video-btn { display: none !important; }
   }
 
   /* Print-only image container (hidden on screen) */
   .s-ex-print-image { display: none; }
 
-  @media print {
-    .s-ex-print-image { display: block; padding: 2px 12px 4px; text-align: center; }
-    .s-ex-print-image img { width: 100%; max-height: 180px; object-fit: contain; display: block; margin: 0 auto; }
-  }
 
   @media (max-width: 860px) {
     .topbar {
@@ -1058,22 +1009,303 @@
   .modo-switch button { border: none; background: transparent; color: rgba(255,255,255,0.65); font-family: inherit; font-size: 12px; font-weight: 700;
     padding: 6px 14px; border-radius: 999px; cursor: pointer; }
   .modo-switch button.active { background: #fff; color: #0a1630; }
-  .scheda.anteprima-cartacea .s-ex-print-image { display: flex; }
   .scheda.anteprima-cartacea .s-video-btn { display: none; }
-
-  /* Immagine + QR del video (cartacea) */
-  .s-ex-print-image { gap: 10px; align-items: center; padding: 2px 12px 8px; }
-  .s-ex-print-image .s-ex-foto { flex: 1; min-width: 0; }
-  .s-ex-print-image .s-ex-foto img { width: 100%; max-height: 170px; object-fit: contain; display: block; border-radius: 8px; background: #fff; }
-  .s-ex-print-image .s-ex-qr { flex: none; width: 86px; text-align: center; font-size: 9px; font-weight: 700; line-height: 1.2; color: inherit; }
-  .s-ex-print-image .s-ex-qr img { width: 80px !important; height: 80px !important; max-height: none !important; display: block; margin: 0 auto 3px;
-    background: #fff; border-radius: 4px; image-rendering: pixelated; }
   @media print {
-    .s-ex-print-image { display: flex !important; }
     .preview-toolbar, .link-modal { display: none !important; }
-    .s-rep.is-timer .s-rep-unit { display: none !important; }
+  }
+</style>
+<style id="foglioStyle">
+  /* ── FOGLIO A4 (anteprima cartacea e stampa/PDF) ──
+     La classe .foglio è sulla scheda nell'anteprima cartacea e durante la stampa. */
+  .scheda.foglio {
+    width: 210mm; max-width: none; zoom: var(--foglio-zoom, 1); box-sizing: border-box;
+    background: #fff; color: #0f172a; border-radius: 0; overflow: visible;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45); padding: 10mm 11mm;
+    font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .scheda.foglio .s-header {
+    background: #fff; padding: 0 0 3mm; gap: 4mm; grid-template-columns: auto 1fr auto;
+    border-bottom: 0.6mm solid var(--theme-bright);
+  }
+  .scheda.foglio .s-avatar { width: 15mm; height: 15mm; border: 0.4mm solid #e2e8f0; }
+  .scheda.foglio .s-name { color: #0f172a; font-size: 13pt; }
+  .scheda.foglio .s-role { color: #334155; font-size: 9pt; }
+  .scheda.foglio .s-phone { color: #64748b; font-size: 8pt; }
+  .scheda.foglio .s-header-action { display: none; }
+  .scheda.foglio .s-patient-band {
+    margin: 3mm 0 0; padding: 2.5mm 4mm; border-radius: 2.5mm; background: #f1f5f9; border: none;
+  }
+  .scheda.foglio .s-pname { color: #0f172a; font-size: 12pt; font-weight: 800; }
+  .scheda.foglio .s-pdiag { color: #475569; font-size: 9pt; }
+  .scheda.foglio .s-pdate { background: #fff; color: #334155; font-size: 9pt; border: 0.3mm solid #cbd5e1; }
+  .scheda.foglio .s-cat-row { padding: 2.5mm 0 0; }
+  .scheda.foglio .s-badge { font-size: 7.5pt; padding: 1mm 3mm; }
+  .scheda.foglio .s-exercises { padding: 3mm 0 0; gap: 2.5mm; }
+
+  /* Esercizio: foto a sinistra, testo al centro, QR a destra */
+  .scheda.foglio .s-ex {
+    display: grid; grid-template-columns: 66mm minmax(0, 1fr) 20mm;
+    grid-template-areas: "foto top qr" "foto reps qr" "foto note qr";
+    grid-template-rows: auto auto 1fr; column-gap: 4mm;
+    background: #fff; border: 0.3mm solid #cbd5e1; border-radius: 2.5mm; padding: 3mm;
+    overflow: visible; break-inside: avoid; page-break-inside: avoid;
+  }
+  .scheda.foglio .s-ex.senza-foto { grid-template-columns: 0 minmax(0, 1fr) 20mm; column-gap: 0; }
+  .scheda.foglio .s-ex.senza-foto .s-ex-top,
+  .scheda.foglio .s-ex.senza-foto .s-reps,
+  .scheda.foglio .s-ex.senza-foto .s-note { margin-right: 4mm; }
+  .scheda.foglio .s-ex.senza-qr { grid-template-columns: 66mm minmax(0, 1fr) 0; }
+  .scheda.foglio .s-ex.senza-foto.senza-qr { grid-template-columns: 0 minmax(0, 1fr) 0; }
+  .scheda.foglio .s-ex-print-image { display: contents; }
+  .scheda.foglio .s-ex-top { grid-area: top; padding: 0 0 2mm; display: block; }
+  .scheda.foglio .s-ex-num { color: var(--theme-bright); font-size: 7pt; letter-spacing: 0.4mm; }
+  .scheda.foglio .s-ex-name { color: #0f172a; font-size: 11.5pt; font-weight: 800; line-height: 1.25; }
+  .scheda.foglio .s-video-btn { display: none; }
+  .scheda.foglio .s-reps { grid-area: reps; padding: 0; gap: 1.5mm; flex-wrap: nowrap; }
+  .scheda.foglio .s-rep, .scheda.foglio .s-rep.is-timer {
+    flex: 1; background: #f8fafc; border: 0.3mm solid #e2e8f0; border-radius: 1.8mm; padding: 1.5mm 1mm; cursor: default;
+  }
+  .scheda.foglio .s-rep-label { color: #64748b; font-size: 6.5pt; letter-spacing: 0.2mm; }
+  .scheda.foglio .s-rep-value { color: #0f172a; font-size: 12pt; }
+  .scheda.foglio .s-rep-unit { display: none; }
+  .scheda.foglio .s-note {
+    grid-area: note; align-self: start; margin: 2mm 0 0; padding: 1.8mm 2.5mm;
+    background: #f8fafc; border: none; border-left: 0.8mm solid var(--theme-bright); border-radius: 1mm;
+    color: #1e293b; font-size: 9pt; line-height: 1.4; box-shadow: none;
+  }
+  .scheda.foglio .s-note strong { display: inline; color: #0f172a; font-size: 9pt; letter-spacing: 0; text-transform: none; margin: 0 1mm 0 0; }
+
+  /* Riquadro foto: misura fissa, immagine intera e centrata (ritagliata in automatico) */
+  .scheda.foglio .s-ex-foto {
+    grid-area: foto; align-self: center; width: 66mm; height: 46mm; position: relative; overflow: hidden;
+    background: #fff; border-radius: 1.8mm; border: 0.3mm solid #eef2f6;
+  }
+  .scheda.foglio .s-ex-foto img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
+    max-height: none; border-radius: 0; background: transparent; transform-origin: 50% 50%;
+  }
+  .scheda.foglio .s-ex-foto.yt img { object-fit: cover; inset: auto 0; top: 50%; height: auto; aspect-ratio: 16 / 9; translate: 0 -50%; }
+  .scheda.foglio .s-ex-qr { grid-area: qr; align-self: center; width: 20mm; text-align: center; font-size: 6.5pt; font-weight: 700; color: #475569; line-height: 1.2; }
+  .scheda.foglio .s-ex-qr img { width: 18mm; height: 18mm; display: block; margin: 0 auto 1mm; image-rendering: pixelated; }
+
+  .scheda.foglio .s-general { box-shadow: none; margin: 3mm 0 0; padding: 2.5mm 4mm; background: #f8fafc; border: none; border-left: 1mm solid var(--theme-bright); border-radius: 1.5mm; break-inside: avoid; }
+  .scheda.foglio .s-general-label { color: #0f172a; font-size: 8pt; }
+  .scheda.foglio .s-general p { color: #1e293b; font-size: 9.5pt; font-weight: 500; line-height: 1.45; }
+  .scheda.foglio .s-general.vuote { display: none; }
+  .scheda.foglio .s-footer { background: #fff; border-top: 0.3mm solid #cbd5e1; margin-top: 4mm; padding: 2.5mm 0 0; gap: 1mm; break-inside: avoid; }
+  .scheda.foglio .s-studio-item strong { color: #334155; font-size: 8pt; }
+  .scheda.foglio .s-studio-item span { color: #64748b; font-size: 7pt; }
+  .scheda.foglio .s-studio-divider { background: #cbd5e1; height: 6mm; }
+  .scheda.foglio .s-footer-phone { color: #334155; border-top: none; padding-top: 0; font-size: 8pt; }
+
+  /* Sistemazione manuale della foto (solo a schermo) */
+  .foto-strumenti { position: absolute; right: 1mm; bottom: 1mm; display: none; gap: 1mm; z-index: 2; }
+  .scheda.foglio .s-ex-foto:hover .foto-strumenti { display: flex; }
+  .foto-strumenti button { border: none; background: rgba(15,23,42,0.82); color: #fff; font: 700 12px/1 inherit; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; padding: 0; }
+  .foto-strumenti button:hover { background: var(--theme-bright); }
+  .scheda.foglio .s-ex-foto.spostabile { cursor: grab; }
+  .scheda.foglio .s-ex-foto.spostabile:active { cursor: grabbing; }
+  .s-ex-foto .foto-zoom { position: absolute; left: 1mm; top: 1mm; display: none; background: rgba(15,23,42,0.82); color: #fff; font: 700 10px/1 inherit; padding: 3px 5px; border-radius: 4px; }
+  .scheda.foglio .s-ex-foto:hover .foto-zoom { display: block; }
+
+  @media print {
+    .scheda.foglio { width: 100% !important; zoom: 1 !important; box-shadow: none !important; padding: 0 !important; }
+    .foto-strumenti, .foto-zoom { display: none !important; }
+    .scheda.foglio .s-ex-foto { border-color: #fff; }
   }
 
+  /* ── FORMATI PER STUDIO (selettore "Stampa per") ── */
+  .s-head-studio, .s-foot-studio, .s-ex-dose { display: none; }
+  .formato-scelta { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.55); }
+  .formato-scelta select { font-family: inherit; font-size: 12px; font-weight: 700; color: #fff; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 6px 10px; cursor: pointer; }
+  .formato-scelta select option { color: #0a1630; }
+
+  /* Intestazione e piè di pagina degli studi */
+  .scheda.foglio.formato-vita .s-header,
+  .scheda.foglio.formato-vita .s-footer, .scheda.foglio.formato-moraschi .s-footer,
+  .scheda.foglio.formato-vita .s-cat-row { display: none; }
+  .scheda.foglio.formato-vita .s-head-studio {
+    display: flex; align-items: center; gap: 9mm; padding: 0 0 4mm; border-bottom: 0.35mm solid #c9dcef;
+  }
+  .scheda.foglio .s-head-logo, .scheda.foglio .s-head-marchio { display: none; }
+  .scheda.foglio.formato-vita .s-head-logo { display: block; height: 15mm; width: auto; margin-left: 1mm; }
+  .scheda.foglio.formato-moraschi .s-head-marchio { display: flex; flex-direction: column; line-height: 1.05; color: #0f3d5e;
+    border-left: 1.4mm solid #0f7a8a; padding-left: 3mm; }
+  .scheda.foglio.formato-moraschi .s-head-marchio span { font-size: 9pt; font-weight: 600; letter-spacing: 0.3mm; text-transform: uppercase; color: #0f7a8a; }
+  .scheda.foglio.formato-moraschi .s-head-marchio strong { font-size: 17pt; font-weight: 800; }
+  .scheda.foglio .s-head-titolo { font-size: 19pt; font-weight: 800; color: #263247; text-transform: uppercase; letter-spacing: 0.2mm; line-height: 1.1; }
+  .scheda.foglio .s-head-sotto { margin-top: 1.5mm; font-size: 8.5pt; font-weight: 700; color: #5b8fc7; text-transform: uppercase; letter-spacing: 0.3mm; }
+  .scheda.foglio.formato-moraschi .s-head-titolo { font-size: 15pt; margin-left: auto; text-align: right; }
+  .scheda.foglio.formato-moraschi .s-head-titoli { margin-left: auto; text-align: right; }
+  .scheda.foglio.formato-moraschi .s-head-sotto { color: #0f7a8a; }
+  .scheda.foglio.formato-vita .s-foot-studio, .scheda.foglio.formato-moraschi .s-foot-studio {
+    display: block; margin-top: 4mm; padding-top: 2mm; border-top: 0.3mm solid #c9dcef; font-size: 7.5pt; color: #64748b; break-inside: avoid;
+  }
+
+  /* ── Studio VITA: 4 blocchi per pagina (2 × 2), stile pulito e "premium" ── */
+  .scheda.foglio.formato-vita { --vita: #6fa8dc; --vita-scuro: #24476b; --vita-chiaro: #f3f8fd; --vita-linea: #dce8f4; --inchiostro: #1c2a3a;
+    font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif; color: var(--inchiostro); }
+  .scheda.foglio.formato-vita * { font-family: inherit; }
+  .scheda.foglio.formato-vita .s-head-studio { gap: 0; padding: 0 0 5mm; border-bottom: 0.25mm solid var(--vita-linea); align-items: center; }
+  .scheda.foglio.formato-vita .s-head-logo { height: 13mm; margin: 0 7mm 0 0; }
+  .scheda.foglio.formato-vita .s-head-titoli { border-left: 0.25mm solid var(--vita-linea); padding-left: 7mm; }
+  .scheda.foglio.formato-vita .s-head-titolo { font-size: 17pt; font-weight: 300; letter-spacing: 0.9mm; color: var(--vita-scuro); }
+  .scheda.foglio.formato-vita .s-head-titolo b { font-weight: 700; }
+  .scheda.foglio.formato-vita .s-head-sotto { margin-top: 1.2mm; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.6mm; color: var(--vita); }
+
+  .scheda.foglio.formato-vita .s-patient-band { background: transparent; padding: 4.5mm 0 0; margin: 0; border-radius: 0; align-items: flex-end; }
+  .scheda.foglio.formato-vita .s-pname { font-size: 13pt; font-weight: 700; color: var(--inchiostro); letter-spacing: -0.1mm; }
+  .scheda.foglio.formato-vita .s-pname::before { content: "PAZIENTE"; display: block; font-size: 6.5pt; font-weight: 700; letter-spacing: 0.6mm; color: #8a9bb0; margin-bottom: 0.8mm; }
+  .scheda.foglio.formato-vita .s-pdiag { display: none; }
+  .scheda.foglio.formato-vita .s-pdate { border: none; background: transparent; color: #6b7c90; font-size: 8.5pt; font-weight: 600; padding: 0; letter-spacing: 0.2mm; }
+
+  .scheda.foglio.formato-vita .s-exercises { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 5mm; padding-top: 6mm; counter-reset: es; }
+  .scheda.foglio.formato-vita .s-ex, .scheda.foglio.formato-vita .s-ex.senza-foto, .scheda.foglio.formato-vita .s-ex.senza-qr,
+  .scheda.foglio.formato-vita .s-ex.senza-foto.senza-qr {
+    counter-increment: es; display: grid; grid-template-columns: minmax(0, 1fr) 14mm; column-gap: 3mm;
+    grid-template-areas: "top top" "foto foto" "dose qr" "note qr"; grid-template-rows: auto auto auto 1fr;
+    height: 104mm; box-sizing: border-box; padding: 4mm 4mm 3.5mm; background: #fff;
+    border: 0.25mm solid var(--vita-linea); border-radius: 3.5mm; box-shadow: 0 0.6mm 2mm rgba(36, 71, 107, 0.06);
+  }
+  .scheda.foglio.formato-vita .s-ex-top { background: none; border-radius: 0; padding: 0; margin: 0 0 3mm; }
+  .scheda.foglio.formato-vita .s-ex-top > div { display: flex; align-items: center; gap: 3mm; }
+  .scheda.foglio.formato-vita .s-ex-num { display: none; }
+  .scheda.foglio.formato-vita .s-ex-name { display: flex; align-items: center; gap: 3mm; color: var(--inchiostro); font-size: 10pt; font-weight: 700; line-height: 1.2; letter-spacing: -0.05mm; }
+  .scheda.foglio.formato-vita .s-ex-name::before {
+    content: counter(es, decimal-leading-zero); flex: none; font-size: 17pt; font-weight: 300; color: var(--vita); letter-spacing: -0.2mm; line-height: 1; margin: 0;
+  }
+  .scheda.foglio.formato-vita .s-ex-foto { width: auto; height: 57mm; background: var(--vita-chiaro); border: none; border-radius: 2.5mm; }
+  .scheda.foglio.formato-vita .s-ex-foto img { inset: 2.5mm; width: calc(100% - 5mm); height: calc(100% - 5mm); }
+  .scheda.foglio.formato-vita .s-ex.senza-foto .s-ex-top, .scheda.foglio.formato-vita .s-ex.senza-foto .s-note { margin-right: 0; }
+  .scheda.foglio.formato-vita .s-reps { display: none; }
+  .scheda.foglio.formato-vita .s-ex-dose {
+    display: block; grid-area: dose; justify-self: start; margin-top: 3.5mm; padding: 1.2mm 3mm; border-radius: 99mm;
+    background: #eaf3fc; color: var(--vita-scuro); font-size: 10pt; font-weight: 800; letter-spacing: 0.05mm; white-space: pre-wrap;
+  }
+  .scheda.foglio.formato-vita .s-note { background: transparent; border: none; padding: 0; margin: 2.2mm 0 0; color: #5d6e82; font-size: 8.3pt; line-height: 1.5; font-weight: 500; }
+  .scheda.foglio.formato-vita .s-note strong { display: none; }
+  .scheda.foglio.formato-vita .s-ex-qr { align-self: end; width: 14mm; font-size: 0; color: #8a9bb0; }
+  .scheda.foglio.formato-vita .s-ex-qr::after { content: "VIDEO"; display: block; font-size: 5.5pt; font-weight: 700; letter-spacing: 0.4mm; }
+  .scheda.foglio.formato-vita .s-ex-qr img { width: 13mm; height: 13mm; margin-bottom: 0.6mm; opacity: 0.92; }
+  .scheda.foglio.formato-vita .s-general { margin-top: 5mm; background: var(--vita-chiaro); border: none; border-radius: 3mm; padding: 3.5mm 5mm; }
+  .scheda.foglio.formato-vita .s-general-label { font-size: 6.5pt; letter-spacing: 0.6mm; color: var(--vita-scuro); }
+  .scheda.foglio.formato-vita .s-general p { font-size: 9pt; color: #3a4b5f; }
+  .scheda.foglio.formato-vita .s-foot-studio { margin-top: 4mm; border-top: 0.25mm solid var(--vita-linea); font-size: 7pt; letter-spacing: 0.25mm; color: #8a9bb0; }
+
+  /* Poliambulatorio Moraschi: 6 blocchi per pagina (2 × 3), foto sopra */
+  .scheda.foglio.formato-moraschi .s-cat-row { padding-top: 3mm; }
+  .scheda.foglio.formato-moraschi .s-header { border-bottom-color: #0f7a8a; }
+  .scheda.foglio.formato-moraschi .s-header::after {
+    content: "Poliambulatorio Moraschi"; grid-column: 3; align-self: end; font-size: 8pt; font-weight: 700; color: #0f7a8a; letter-spacing: 0.2mm;
+  }
+  .scheda.foglio.formato-moraschi .s-badge { background: #0f7a8a; }
+  .scheda.foglio.formato-moraschi .s-patient-band { background: #eef7f8; }
+  .scheda.foglio.formato-moraschi .s-exercises { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; padding-top: 4mm; }
+  .scheda.foglio.formato-moraschi .s-ex, .scheda.foglio.formato-moraschi .s-ex.senza-foto, .scheda.foglio.formato-moraschi .s-ex.senza-qr,
+  .scheda.foglio.formato-moraschi .s-ex.senza-foto.senza-qr {
+    display: grid; grid-template-columns: minmax(0, 1fr) 14mm; column-gap: 2mm;
+    grid-template-areas: "top qr" "foto foto" "reps reps" "note note"; grid-template-rows: auto auto auto 1fr;
+    height: 80mm; box-sizing: border-box; padding: 2.5mm; border: 0.3mm solid #b9dadf; border-top: 1.2mm solid #0f7a8a; border-radius: 2mm;
+  }
+  .scheda.foglio.formato-moraschi .s-ex-top { padding: 0 0 1.5mm; margin: 0; }
+  .scheda.foglio.formato-moraschi .s-ex-num { color: #0f7a8a; }
+  .scheda.foglio.formato-moraschi .s-ex-name { font-size: 10pt; }
+  .scheda.foglio.formato-moraschi .s-ex-foto { width: auto; height: 40mm; margin-bottom: 2mm; border-color: #e3eef0; }
+  .scheda.foglio.formato-moraschi .s-ex.senza-foto .s-ex-top, .scheda.foglio.formato-moraschi .s-ex.senza-foto .s-reps,
+  .scheda.foglio.formato-moraschi .s-ex.senza-foto .s-note { margin-right: 0; }
+  .scheda.foglio.formato-moraschi .s-ex-qr { align-self: start; width: 14mm; font-size: 0; }
+  .scheda.foglio.formato-moraschi .s-ex-qr img { width: 13mm; height: 13mm; margin: 0 0 0 auto; }
+  .scheda.foglio.formato-moraschi .s-rep-value { font-size: 10.5pt; }
+  .scheda.foglio.formato-moraschi .s-note { margin-top: 1.5mm; font-size: 8pt; border-left-color: #0f7a8a; padding: 1.2mm 2mm; }
+  .scheda.foglio.formato-moraschi .s-general { border-left-color: #0f7a8a; }
+
+  /* Numero di pagina in basso a destra (browser che lo supportano, es. Chrome) */
+  @page { @bottom-right { content: counter(page) " / " counter(pages); font-family: sans-serif; font-size: 7.5pt; color: #64748b; } }
+
+  /* ── Riquadro paziente (VITA) ── */
+  .scheda.foglio.formato-vita .s-patient-band {
+    margin: 5mm 0 0; padding: 3.5mm 5mm; border: 0.25mm solid var(--vita-linea); border-radius: 3mm; background: var(--vita-chiaro);
+    align-items: center;
+  }
+  .scheda.foglio.formato-vita .s-pdiag { display: block; font-size: 9pt; color: #4f6378; margin-top: 0.8mm; font-weight: 600; }
+  .scheda.foglio.formato-vita .s-pdiag::before { content: "PATOLOGIA  "; font-size: 6.5pt; font-weight: 700; letter-spacing: 0.5mm; color: #8a9bb0; }
+  .scheda.foglio.formato-vita .s-pdate { align-self: flex-start; }
+
+  /* ── Testi lunghi: prima si rimpicciolisce, poi si chiede un riassunto ── */
+  .scheda.foglio .s-ex { position: relative; }
+  .scheda.foglio .s-ex.testo-lungo .s-note { font-size: 7.4pt; line-height: 1.38; }
+  .scheda.foglio.formato-vita .s-ex.troppo-lungo, .scheda.foglio.formato-moraschi .s-ex.troppo-lungo { height: auto; min-height: 104mm; }
+  .scheda.foglio.formato-moraschi .s-ex.troppo-lungo { min-height: 80mm; }
+  .testo-avviso { position: absolute; top: -2.6mm; right: 3mm; z-index: 3; border: none; cursor: pointer; font: 700 10px/1 'Plus Jakarta Sans', sans-serif;
+    background: #f59e0b; color: #1c1300; padding: 5px 9px; border-radius: 99px; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+  .testo-avviso.ok { background: #e6f4ea; color: #1e6b34; }
+  @media print { .testo-avviso { display: none !important; } }
+
+  /* Finestra di verifica del riassunto */
+  .riassunto-modal { position: fixed; inset: 0; z-index: 560; display: none; align-items: center; justify-content: center; background: rgba(2,6,15,0.72); padding: 20px; }
+  .riassunto-modal.open { display: flex; }
+  .riassunto-box { background: var(--sidebar, #0f1b33); color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; width: min(620px, 100%); padding: 22px; box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+  .riassunto-box h3 { font-size: 16px; margin: 0 0 4px; }
+  .riassunto-box .sotto { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 12px; line-height: 1.5; }
+  .riassunto-box .originale { font-size: 11.5px; line-height: 1.5; color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 12px; max-height: 130px; overflow: auto; margin-bottom: 10px; }
+  .riassunto-box textarea { width: 100%; min-height: 96px; box-sizing: border-box; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.07); color: #fff; font: 13px/1.5 'Plus Jakarta Sans', sans-serif; padding: 10px 12px; }
+  .riassunto-box .conta { font-size: 11px; color: rgba(255,255,255,0.5); margin: 4px 0 14px; text-align: right; }
+  .riassunto-box .conta.oltre { color: #fbbf24; }
+  .riassunto-azioni { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .riassunto-azioni button { border: none; border-radius: 10px; padding: 10px 14px; font: 700 13px 'Plus Jakarta Sans', sans-serif; cursor: pointer; background: rgba(255,255,255,0.08); color: #fff; }
+  .riassunto-azioni button.primario { background: #2563c7; }
+  @media print { .riassunto-modal { display: none !important; } }
+
+  /* ── Scala del dolore (Pain Monitoring Model) ── */
+  .pm-scelta { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+  .pm-scelta label { display: flex; align-items: center; gap: 8px; }
+  .pm-scelta select { font-family: inherit; font-size: 12px; background: rgba(255,255,255,0.06); color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 4px 6px; }
+  .pm-scelta select option { color: #0a1630; }
+  .s-pm { display: none; }
+  .scheda.foglio .s-pm.attivo { display: block; margin-top: 4mm; padding: 3mm 4.5mm; border: 0.3mm solid #f3c98b; border-radius: 3mm; background: #fffaf1; break-inside: avoid; color: #1c2a3a; }
+  .s-pm h4 { margin: 0 0 2mm; font-size: 9.5pt; font-weight: 800; color: #1c2a3a; }
+  .s-pm .pm-scala { display: grid; grid-template-columns: repeat(11, 1fr); gap: 1mm; }
+  .s-pm .pm-scala span { text-align: center; font-size: 9pt; font-weight: 800; color: #fff; padding: 1.1mm 0; border-radius: 1mm; }
+  .s-pm .pm-verde { background: #5a9e6f; } .s-pm .pm-giallo { background: #e0a83a; } .s-pm .pm-rosso { background: #c85a4f; }
+  .s-pm .pm-legenda { display: grid; grid-template-columns: repeat(11, 1fr); margin-top: 1mm; font-size: 7pt; font-weight: 700; }
+  .s-pm .pm-legenda div { text-align: center; }
+  .s-pm .pm-legenda .v { color: #3d7a50; } .s-pm .pm-legenda .g { color: #a7731b; } .s-pm .pm-legenda .r { color: #a5433a; }
+  .s-pm p { margin: 1.8mm 0 0; font-size: 7.8pt; line-height: 1.4; color: #3a4b5f; }
+  .s-pm p strong { color: #1c2a3a; }
+
+  /* ── VITA: blocco esercizio rifinito ── */
+  .scheda.foglio.formato-vita .s-ex, .scheda.foglio.formato-vita .s-ex.senza-foto, .scheda.foglio.formato-vita .s-ex.senza-qr,
+  .scheda.foglio.formato-vita .s-ex.senza-foto.senza-qr {
+    grid-template-columns: minmax(0, 1fr) auto; column-gap: 3mm;
+    grid-template-areas: "top qr" "foto foto" "dose dose" "note note"; grid-template-rows: auto auto auto 1fr;
+  }
+  .scheda.foglio.formato-vita .s-ex-top { align-self: center; margin: 0 0 3mm; }
+  .scheda.foglio.formato-vita .s-ex-name { font-size: 10.5pt; font-weight: 800; line-height: 1.15; }
+  .scheda.foglio.formato-vita .s-ex-name::before { font-size: 19pt; font-weight: 200; }
+  .scheda.foglio.formato-vita .s-ex-qr { grid-area: qr; align-self: start; width: auto; display: flex; flex-direction: column; align-items: center; margin-top: -0.5mm; }
+  .scheda.foglio.formato-vita .s-ex-qr img { width: 11mm; height: 11mm; margin: 0 0 0.4mm; }
+  .scheda.foglio.formato-vita .s-ex-qr::after { font-size: 4.8pt; letter-spacing: 0.35mm; }
+  .scheda.foglio.formato-vita .s-ex-foto {
+    display: flex; align-items: center; justify-content: center; height: 60mm; background: #fff;
+    border: none; border-radius: 2.5mm; padding: 2mm; box-sizing: border-box;
+  }
+  .scheda.foglio.formato-vita .s-ex-foto img {
+    position: static; inset: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 1.8mm;
+  }
+  .scheda.foglio.formato-vita .s-ex-foto.yt img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; translate: none; top: auto; }
+  .scheda.foglio.formato-vita .s-ex-dose { margin-top: 3.5mm; }
+  .scheda.foglio.formato-vita .s-note { margin-top: 2mm; font-size: 8.4pt; line-height: 1.5; color: #55677c; }
+  .scheda.foglio.formato-vita .s-ex.testo-lungo .s-note { font-size: 7.6pt; line-height: 1.42; }
+  /* La foto prende lo spazio che resta: con note lunghe si riduce invece di far uscire il testo */
+  .scheda.foglio.formato-vita .s-ex, .scheda.foglio.formato-vita .s-ex.senza-foto, .scheda.foglio.formato-vita .s-ex.senza-qr,
+  .scheda.foglio.formato-vita .s-ex.senza-foto.senza-qr { grid-template-rows: auto minmax(36mm, 1fr) auto auto; }
+  .scheda.foglio.formato-vita .s-ex-foto { height: auto; min-height: 36mm; align-self: stretch; overflow: hidden; position: relative; }
+  .scheda.foglio.formato-vita .s-ex-foto img { position: absolute; inset: 2mm; margin: auto; max-width: calc(100% - 4mm); max-height: calc(100% - 4mm); }
+  .scheda.foglio.formato-vita .s-ex-foto.yt img { width: calc(100% - 4mm); height: auto; }
+  .scheda.foglio.formato-vita .s-note { min-height: 9mm; }
+</style>
+<style id="schedaLinkStyle">
   /* ── FINESTRA INVIO LINK ── */
   .link-modal { position: fixed; inset: 0; z-index: 520; display: none; align-items: center; justify-content: center;
     background: rgba(2,6,15,0.72); backdrop-filter: blur(3px); padding: 20px; }
@@ -1274,6 +1506,14 @@
       <div class="form-group">
         <textarea id="noteGenerali" placeholder="Inserisci qui raccomandazioni, indicazioni sui carichi o consigli per lo stile di vita quotidiano..." oninput="aggiorna()"></textarea>
       </div>
+      <div class="pm-scelta">
+        <label><input type="checkbox" id="pmAttivo" onchange="aggiorna()"> Scala del dolore in fondo (Pain Monitoring Model)</label>
+        <label>Dolore accettabile fino a
+          <select id="pmSoglia" onchange="aggiorna()">
+            <option value="2">2/10</option><option value="3">3/10</option><option value="4" selected>3–4/10</option><option value="5">5/10</option>
+          </select>
+        </label>
+      </div>
     </div>
   </div>
 
@@ -1284,6 +1524,14 @@
         <button class="active" data-modo="digitale" onclick="setModoAnteprima('digitale')">📱 Digitale (video)</button>
         <button data-modo="cartacea" onclick="setModoAnteprima('cartacea')">🖨️ Cartacea (immagine)</button>
       </div>
+      <label class="formato-scelta" title="Formato del foglio stampato, in base allo studio dove lasci la scheda">
+        <span>Stampa per</span>
+        <select id="formatoStampa" onchange="setFormatoStampa(this.value)">
+          <option value="personale">Michele Buffoli</option>
+          <option value="vita">Studio VITA</option>
+          <option value="moraschi">Poliambulatorio Moraschi</option>
+        </select>
+      </label>
     </div>
     <div class="scheda theme-rehab" id="scheda">
 
@@ -1302,6 +1550,15 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.713-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.966C16.528 1.975 14.067 1.053 12 1.053c-5.438 0-9.864 4.37-9.868 9.8-.001 1.767.485 3.494 1.408 5.051l-.999 3.65 3.734-.972zm12.181-4.733c-.33-.165-1.951-.963-2.251-1.072-.3-.11-.518-.165-.736.165-.218.331-.843 1.072-1.034 1.293-.19.22-.381.247-.711.082-.33-.165-1.393-.513-2.654-1.638-.98-.874-1.641-1.953-1.833-2.284-.192-.33-.02-.508.145-.672.149-.148.33-.385.496-.578.165-.193.22-.33.33-.55.11-.22.055-.413-.028-.578-.083-.165-.736-1.772-1.009-2.433-.266-.64-.538-.553-.736-.563-.19-.01-.408-.011-.626-.011-.218 0-.572.082-.871.413-.3.331-1.144 1.118-1.144 2.724 0 1.607 1.171 3.159 1.334 3.38.163.22 2.304 3.517 5.582 4.933.78.336 1.39.538 1.865.69.784.249 1.497.214 2.061.13.629-.094 1.951-.798 2.224-1.57.272-.772.272-1.434.19-1.571-.081-.138-.293-.22-.623-.385z"/></svg>
             Contatta
           </a>
+        </div>
+      </div>
+
+      <div class="s-head-studio">
+        <img class="s-head-logo" data-src="/img/vita-logo.png" alt="VITA">
+        <div class="s-head-marchio"><span>Poliambulatorio</span><strong>Moraschi</strong></div>
+        <div class="s-head-titoli">
+          <div class="s-head-titolo"><b>Scheda</b> esercizi</div>
+          <div class="s-head-sotto" id="lblSottotitolo"></div>
         </div>
       </div>
 
@@ -1329,11 +1586,11 @@
           <div class="s-studio-item"><strong>Studio VITA</strong><span>Rudiano (BS)</span></div>
           <div class="s-studio-divider"></div>
           <div class="s-studio-item"><strong>Poliambulatorio Moraschi</strong><span>Palazzolo (BS)</span></div>
-          <div class="s-studio-divider"></div>
-          <div class="s-studio-item"><strong>BElite Fitness</strong><span>Calino (BS)</span></div>
         </div>
         <div class="s-footer-phone">Michele Buffoli — Tel: 333 4763406</div>
       </div>
+      <div class="s-pm" id="pmBox"></div>
+      <div class="s-foot-studio" id="lblFootStudio"></div>
 
     </div>
   </div>
@@ -1419,7 +1676,9 @@
       rec: block.querySelector('.ex-input-rec')?.value || '',
       link: block.querySelector('.ex-input-link')?.value || '',
       note: block.querySelector('.ex-input-note')?.value || '',
-      immagine: block.querySelector('.ex-input-image')?.value || ''
+      immagine: block.querySelector('.ex-input-image')?.value || '',
+      ritaglio: block.querySelector('.ex-input-crop')?.value || '',
+      notaBreve: block.querySelector('.ex-input-short')?.value || ''
     }));
   }
 
@@ -1764,7 +2023,7 @@ function esercizioGiaPresente(nome){
     aggiorna();
   }
 
-  function aggiungiEsercizioStrutturato(nome, ser, rep, rec, link, note, immagine) {
+  function aggiungiEsercizioStrutturato(nome, ser, rep, rec, link, note, immagine, ritaglio, notaBreve) {
     syncExCountFromDom();
     exCount++;
     const id = exCount;
@@ -1805,6 +2064,8 @@ function esercizioGiaPresente(nome){
         <textarea class="ex-input-note" placeholder="Es. Mantieni la schiena ben aderente..." oninput="aggiorna()">${escapeHtml(note)}</textarea>
       </div>
       <input type="hidden" class="ex-input-image" value="${escapeAttr(immagine || '')}">
+      <input type="hidden" class="ex-input-crop" value="${escapeAttr(ritaglio || '')}">
+      <input type="hidden" class="ex-input-short" value="${escapeAttr(notaBreve || '')}">
     `;
     container.appendChild(block);
   }
@@ -2181,8 +2442,11 @@ function renderDettaglioEsercizio(id){
       if (window._isPrinting) return;
       window._isPrinting = true;
 
-      // Ensure images are injected
-      if (typeof window.addPrintImages === 'function') window.addPrintImages();
+      // Foglio A4 + immagini (ritagliate in automatico) prima di stampare
+      document.getElementById('scheda').classList.add('foglio');
+      if (typeof window.addPrintImages === 'function') {
+        await Promise.race([window.addPrintImages(), new Promise(r => setTimeout(r, 5000))]);
+      }
 
       // Collect print-only images just injected
       const imgs = Array.from(document.querySelectorAll('.s-ex-print-image img'));
@@ -2230,6 +2494,12 @@ function renderDettaglioEsercizio(id){
       const doc = parser.parseFromString(schedaHtml, 'text/html');
       // Nella versione digitale resta il link al video; immagini solo nella cartacea
       doc_timerSecondi = aggiungiTimerSenzaJavascript(doc);
+      const sch = doc.getElementById('scheda');
+      if (sch) sch.classList.remove('foglio', 'anteprima-cartacea');
+      doc.querySelectorAll('.s-ex-print-image, .s-ex-dose, .s-head-studio, .s-foot-studio').forEach(el => el.remove());
+      doc.querySelectorAll('.s-note[data-completa]').forEach(n => { n.innerHTML = n.dataset.completa; n.removeAttribute('data-completa'); });
+      doc.querySelectorAll('.s-pm, .testo-avviso').forEach(el => el.remove());
+      doc.querySelectorAll('.s-ex').forEach(el => el.classList.remove('senza-foto', 'senza-qr'));
 
       // Replace schedaHtml with the modified copy (only for export)
       const modifiedScheda = doc.getElementById('scheda');
@@ -2286,6 +2556,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
   // --- Print-only image injection ---
   function addPrintImages() {
+    const attese = [];
     try {
       const esercizi = raccogliEsercizi();
       const exNodes = document.querySelectorAll('#sExContainer .s-ex');
@@ -2295,17 +2566,31 @@ document.addEventListener('DOMContentLoaded', async function() {
         const imgUrl = typeof immagineEsercizio === 'function' ? immagineEsercizio(e) : (isSafeUrl(e.immagine) ? e.immagine : '');
         const video = String(e.link || '').trim();
         const qr = isSafeUrl(video) && typeof qrDataUrl === 'function' ? qrDataUrl(video) : '';
+        node.classList.toggle('senza-foto', !imgUrl);
+        node.classList.toggle('senza-qr', !qr);
+        if (!node.querySelector('.s-ex-dose')) {
+          // Dosaggio in una riga ("3 × 12 · recupero 60s") per i formati a blocchi
+          const ser = String(e.ser || '').trim(), rip = String(e.rep || '').trim(), rec = String(e.rec || '').trim();
+          const dose = document.createElement('div');
+          dose.className = 's-ex-dose';
+          dose.textContent = [ser && rip ? `${ser} × ${rip}` : (ser || rip), rec ? `recupero ${rec}` : ''].filter(Boolean).join('  ·  ');
+          const reps0 = node.querySelector('.s-reps');
+          if (reps0) node.insertBefore(dose, reps0); else node.appendChild(dose);
+        }
+        const breve = String(e.notaBreve || '').trim();
+        const nota = node.querySelector('.s-note');
+        if (breve && nota && !nota.dataset.completa) {
+          nota.dataset.completa = nota.innerHTML;
+          nota.innerHTML = '<strong>📌 Focus Esecuzione:</strong>' + escapeHtml(breve);
+          nota.classList.add('riassunta');
+        }
         if (!imgUrl && !qr) return;
         const wrapper = document.createElement('div');
         wrapper.className = 's-ex-print-image';
         if (imgUrl) {
-          const foto = document.createElement('div');
-          foto.className = 's-ex-foto';
-          const img = document.createElement('img');
-          img.src = imgUrl;
-          img.alt = e.name || 'Esercizio';
-          img.onerror = () => foto.remove();
-          foto.appendChild(img);
+          const foto = typeof creaRiquadroFoto === 'function'
+            ? creaRiquadroFoto(imgUrl, e, i, attese)
+            : Object.assign(document.createElement('div'), { className: 's-ex-foto', innerHTML: `<img src="${escapeAttr(imgUrl)}" alt="">` });
           wrapper.appendChild(foto);
         }
         if (qr) {
@@ -2322,22 +2607,28 @@ document.addEventListener('DOMContentLoaded', async function() {
         if (reps) node.insertBefore(wrapper, reps);
         else node.appendChild(wrapper);
       });
+      if (typeof verificaTestiLunghi === 'function') verificaTestiLunghi();
     } catch(e) { console.error(e); }
+    return Promise.all(attese);
   }
 
   function removePrintImages() {
     // Nell'anteprima cartacea immagini e QR restano visibili anche dopo la stampa
     if (document.getElementById('scheda').classList.contains('anteprima-cartacea')) return;
-    document.querySelectorAll('.s-ex-print-image').forEach(el => el.remove());
+    document.getElementById('scheda').classList.remove('foglio');
+    document.querySelectorAll('.s-ex-print-image, .s-ex-dose, .testo-avviso').forEach(el => el.remove());
+    document.querySelectorAll('#sExContainer .s-note[data-completa]').forEach(n => { n.innerHTML = n.dataset.completa; delete n.dataset.completa; n.classList.remove('riassunta'); });
+    document.querySelectorAll('#sExContainer .s-ex').forEach(el => el.classList.remove('testo-lungo', 'troppo-lungo'));
+    document.querySelectorAll('#sExContainer .s-ex').forEach(el => el.classList.remove('senza-foto', 'senza-qr'));
   }
 
-  window.addEventListener('beforeprint', addPrintImages);
+  window.addEventListener('beforeprint', () => { document.getElementById('scheda').classList.add('foglio'); addPrintImages(); });
   window.addEventListener('afterprint', removePrintImages);
   // Fallback for browsers supporting matchMedia
   if (window.matchMedia) {
     const mq = window.matchMedia('print');
     mq.addEventListener && mq.addEventListener('change', function(m) {
-      if (m.matches) addPrintImages(); else removePrintImages();
+      if (m.matches) { document.getElementById('scheda').classList.add('foglio'); addPrintImages(); } else removePrintImages();
     });
   }
   // Expose for programmatic print flow
@@ -2518,6 +2809,8 @@ document.addEventListener('DOMContentLoaded', async function() {
       data: document.getElementById('pData').value,
       categoria: currentCategory,
       note: document.getElementById('noteGenerali').value,
+      formato: typeof formatoStampa === 'function' ? formatoStampa() : 'personale',
+      pm: document.getElementById('pmAttivo').checked ? document.getElementById('pmSoglia').value : '',
       esercizi: raccogliEsercizi()
     };
   }
@@ -2530,6 +2823,9 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById('pDiagnosi').value = s.diagnosi || '';
     document.getElementById('pData').value = s.data || archOggiIso();
     document.getElementById('noteGenerali').value = s.note || '';
+    if (s.formato && typeof setFormatoStampa === 'function') setFormatoStampa(s.formato);
+    document.getElementById('pmAttivo').checked = !!s.pm;
+    if (s.pm) document.getElementById('pmSoglia').value = s.pm;
 
     const lista = document.getElementById('exList');
     lista.innerHTML = '';
@@ -2540,7 +2836,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       const daLibreria = (typeof allExercises !== 'undefined' ? allExercises : [])
         .find(x => archNorm(x.nome) === archNorm(e.name));
       const immagine = (daLibreria && daLibreria.immagine) || e.immagine || '';
-      aggiungiEsercizioStrutturato(e.name || '', e.ser || '', e.rep || '', e.rec || '', e.link || '', e.note || '', immagine);
+      aggiungiEsercizioStrutturato(e.name || '', e.ser || '', e.rep || '', e.rec || '', e.link || '', e.note || '', immagine, e.ritaglio || '', e.notaBreve || '');
     });
 
     const cat = ['rehab', 'sport', 'pain'].includes(s.categoria) ? s.categoria : 'rehab';
@@ -3052,7 +3348,11 @@ document.addEventListener('DOMContentLoaded', async function() {
   function setModoAnteprima(modo) {
     modoAnteprima = modo;
     document.querySelectorAll('.modo-switch button').forEach(b => b.classList.toggle('active', b.dataset.modo === modo));
-    document.getElementById('scheda').classList.toggle('anteprima-cartacea', modo === 'cartacea');
+    const scheda = document.getElementById('scheda');
+    scheda.classList.toggle('anteprima-cartacea', modo === 'cartacea');
+    scheda.classList.toggle('foglio', modo === 'cartacea');
+    if (modo !== 'cartacea') scheda.querySelectorAll('.s-ex').forEach(el => el.classList.remove('senza-foto', 'senza-qr'));
+    if (typeof adattaZoomFoglio === 'function') adattaZoomFoglio();
     aggiorna();
   }
 
@@ -3472,6 +3772,360 @@ document.addEventListener('DOMContentLoaded', async function() {
     };
   }
   aggiornaPulsante();
+})();
+</script>
+<script id="foglioScript">
+/* ── FOGLIO A4: ritaglio automatico e sistemazione delle foto ──
+   1. Ritaglio automatico: toglie i bordi vuoti (bianchi, neri o di colore uniforme)
+      intorno alla foto, così l'esercizio riempie il riquadro.
+   2. Copertine YouTube: le bande nere sopra e sotto vengono tagliate.
+   3. Sistemazione a mano nell'anteprima cartacea: + / − per ingrandire, trascina per spostare,
+      ⟲ per tornare all'originale. Il ritaglio si salva con la scheda nell'archivio. */
+(function () {
+  const pronte = new Map();   // src -> dataURL ritagliato (o '' se non serve/non si può)
+  const inCorso = new Map();  // src -> Promise
+
+  function ritagliaBordi(im) {
+    const W = im.naturalWidth, H = im.naturalHeight;
+    if (!W || !H) return '';
+    const k = Math.min(1, 360 / Math.max(W, H));
+    const w = Math.max(2, Math.round(W * k)), h = Math.max(2, Math.round(H * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data; // errore se l'immagine non permette la lettura
+    const col = (i, j) => { const o = (j * w + i) * 4; return [d[o], d[o + 1], d[o + 2]]; };
+    const vicino = (i, j, bg) => { const o = (j * w + i) * 4;
+      return Math.abs(d[o] - bg[0]) <= 28 && Math.abs(d[o + 1] - bg[1]) <= 28 && Math.abs(d[o + 2] - bg[2]) <= 28; };
+    const rigaVuota = (j, bg, l, r) => { let n = 0; for (let i = l; i <= r; i++) if (!vicino(i, j, bg)) n++; return n <= (r - l + 1) * 0.012; };
+    const colVuota = (i, bg, t, b) => { let n = 0; for (let j = t; j <= b; j++) if (!vicino(i, j, bg)) n++; return n <= (b - t + 1) * 0.012; };
+    const sfondo = (cands, prova) => cands.find(prova) || null;
+
+    let t = 0, b = h - 1, l = 0, r = w - 1;
+    let bg = sfondo([col(0, 0), col(w - 1, 0), col(w >> 1, 0)], c0 => rigaVuota(0, c0, 0, w - 1));
+    if (bg) while (t < b && rigaVuota(t, bg, 0, w - 1)) t++;
+    bg = sfondo([col(0, h - 1), col(w - 1, h - 1), col(w >> 1, h - 1)], c0 => rigaVuota(h - 1, c0, 0, w - 1));
+    if (bg) while (b > t && rigaVuota(b, bg, 0, w - 1)) b--;
+    bg = sfondo([col(0, t), col(0, b), col(0, (t + b) >> 1)], c0 => colVuota(0, c0, t, b));
+    if (bg) while (l < r && colVuota(l, bg, t, b)) l++;
+    bg = sfondo([col(w - 1, t), col(w - 1, b), col(w - 1, (t + b) >> 1)], c0 => colVuota(w - 1, c0, t, b));
+    if (bg) while (r > l && colVuota(r, bg, t, b)) r--;
+
+    const cw = r - l + 1, ch = b - t + 1;
+    if (cw < w * 0.15 || ch < h * 0.15) return '';           // quasi tutta vuota: meglio non toccarla
+    if (cw > w * 0.96 && ch > h * 0.96) return '';           // niente da togliere
+    const pad = Math.round(Math.max(cw, ch) * 0.025);
+    l = Math.max(0, l - pad); t = Math.max(0, t - pad);
+    r = Math.min(w - 1, r + pad); b = Math.min(h - 1, b + pad);
+
+    const sx = l / k, sy = t / k, sw = (r - l + 1) / k, sh = (b - t + 1) / k;
+    const s = Math.min(1, 1200 / Math.max(sw, sh));
+    const o = document.createElement('canvas');
+    o.width = Math.round(sw * s); o.height = Math.round(sh * s);
+    const ox = o.getContext('2d');
+    ox.fillStyle = '#fff'; ox.fillRect(0, 0, o.width, o.height);
+    ox.drawImage(im, sx, sy, sw, sh, 0, 0, o.width, o.height);
+    return o.toDataURL('image/jpeg', 0.9);
+  }
+
+  function fotoRitagliata(src) {
+    if (pronte.has(src)) return Promise.resolve(pronte.get(src));
+    if (inCorso.has(src)) return inCorso.get(src);
+    const p = new Promise(res => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      const fine = v => { pronte.set(src, v); inCorso.delete(src); res(v); };
+      im.onload = () => { try { fine(ritagliaBordi(im)); } catch (e) { fine(''); } };
+      im.onerror = () => fine('');
+      setTimeout(() => { if (inCorso.has(src)) fine(''); }, 6000);
+      im.src = src;
+    });
+    inCorso.set(src, p);
+    return p;
+  }
+
+  const eCopertinaYoutube = src => /(^|\/\/)i\d?\.ytimg\.com\/vi\//.test(src) || /img\.youtube\.com\/vi\//.test(src);
+
+  function leggiRitaglio(v) {
+    const [z, x, y] = String(v || '').split(',').map(Number);
+    return { z: z >= 1 && z <= 4 ? z : 1, x: isFinite(x) ? x : 0, y: isFinite(y) ? y : 0 };
+  }
+  function applicaRitaglio(img, r) {
+    img.style.transform = (r.z !== 1 || r.x || r.y) ? `scale(${r.z}) translate(${r.x}%, ${r.y}%)` : '';
+  }
+  function campoRitaglio(i) {
+    const b = document.querySelectorAll('#exList .ex-block')[i];
+    return b ? b.querySelector('.ex-input-crop') : null;
+  }
+
+  window.creaRiquadroFoto = function (src, e, i, attese) {
+    const foto = document.createElement('div');
+    foto.className = 's-ex-foto';
+    const img = document.createElement('img');
+    img.alt = e.name || 'Esercizio';
+    img.draggable = false;
+    const yt = eCopertinaYoutube(src);
+    const giaPronta = pronte.get(src);
+    if (giaPronta) img.src = giaPronta;
+    else { img.src = src; if (yt) foto.classList.add('yt'); }
+    img.onerror = () => { if (img.src !== src && giaPronta) img.src = src; else foto.remove(); };
+    foto.appendChild(img);
+
+    let r = leggiRitaglio(e.ritaglio);
+    applicaRitaglio(img, r);
+
+    if (!pronte.has(src)) {
+      attese.push(fotoRitagliata(src).then(url => {
+        if (url) { foto.classList.remove('yt'); img.src = url; }
+        return new Promise(res => { if (img.complete) res(); else { img.onload = res; setTimeout(res, 3000); } });
+      }));
+    } else {
+      attese.push(new Promise(res => { if (img.complete) res(); else { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); } }));
+    }
+
+    // Strumenti di sistemazione (visibili solo a schermo)
+    const salva = () => {
+      applicaRitaglio(img, r);
+      etichetta.textContent = Math.round(r.z * 100) + '%';
+      foto.classList.toggle('spostabile', r.z > 1);
+      const campo = campoRitaglio(i);
+      if (campo) campo.value = (r.z === 1 && !r.x && !r.y) ? '' : [r.z, r.x, r.y].map(n => Math.round(n * 100) / 100).join(',');
+    };
+    const limita = () => {
+      const m = 50 * (1 - 1 / r.z) + 8; // si può spostare solo quanto la foto esce dal riquadro (+ un margine)
+      r.x = Math.max(-m, Math.min(m, r.x)); r.y = Math.max(-m, Math.min(m, r.y));
+      if (r.z === 1) { r.x = 0; r.y = 0; }
+    };
+    const etichetta = document.createElement('div');
+    etichetta.className = 'foto-zoom';
+    const strumenti = document.createElement('div');
+    strumenti.className = 'foto-strumenti';
+    [['−', 'Rimpicciolisci', () => { r.z = Math.max(1, Math.round((r.z - 0.15) * 100) / 100); }],
+     ['+', 'Ingrandisci (poi trascina la foto per spostarla)', () => { r.z = Math.min(4, Math.round((r.z + 0.15) * 100) / 100); }],
+     ['⟲', 'Torna alla foto intera', () => { r = { z: 1, x: 0, y: 0 }; }]
+    ].forEach(([t, title, fn]) => {
+      const bt = document.createElement('button');
+      bt.type = 'button'; bt.textContent = t; bt.title = title;
+      bt.addEventListener('pointerdown', ev => ev.stopPropagation());
+      bt.addEventListener('click', ev => { ev.stopPropagation(); fn(); limita(); salva(); });
+      strumenti.appendChild(bt);
+    });
+    foto.appendChild(etichetta);
+    foto.appendChild(strumenti);
+    salva();
+
+    let inizio = null;
+    foto.addEventListener('pointerdown', ev => {
+      if (r.z <= 1) return;
+      inizio = { px: ev.clientX, py: ev.clientY, x: r.x, y: r.y };
+      foto.setPointerCapture(ev.pointerId);
+      ev.preventDefault();
+    });
+    foto.addEventListener('pointermove', ev => {
+      if (!inizio) return;
+      const box = foto.getBoundingClientRect();
+      r.x = inizio.x + (ev.clientX - inizio.px) / box.width * 100 / r.z;
+      r.y = inizio.y + (ev.clientY - inizio.py) / box.height * 100 / r.z;
+      limita(); applicaRitaglio(img, r);
+    });
+    const fine = () => { if (inizio) { inizio = null; salva(); } };
+    foto.addEventListener('pointerup', fine);
+    foto.addEventListener('pointercancel', fine);
+    return foto;
+  };
+
+  // Nell'anteprima il foglio A4 viene rimpicciolito per stare nella colonna centrale
+  window.adattaZoomFoglio = function () {
+    const scheda = document.getElementById('scheda');
+    const area = scheda && scheda.parentElement;
+    if (!scheda || !area) return;
+    const disponibile = area.clientWidth - 48;
+    const larghezza = 210 * 96 / 25.4; // foglio A4 (210 mm) in pixel
+    scheda.style.setProperty('--foglio-zoom', Math.min(1, Math.max(0.4, disponibile / larghezza)).toFixed(3));
+  };
+  window.addEventListener('resize', () => window.adattaZoomFoglio());
+
+  // Note generali vuote: sul foglio non si stampano
+  if (typeof aggiorna === 'function') {
+    const prima = aggiorna;
+    aggiorna = function () {
+      const r = prima.apply(this, arguments);
+      const g = document.querySelector('#scheda .s-general');
+      const n = document.getElementById('noteGenerali');
+      if (g && n) g.classList.toggle('vuote', !n.value.trim());
+      return r;
+    };
+  }
+
+  /* ── Formato di stampa per studio ── */
+  const FORMATI = {
+    personale: { piede: '' },
+    vita: { piede: 'VITA  •  Centro di Fisioterapia Avanzata  |  Dott. Michele Buffoli  •  Dott. Gabriele Bertoni' },
+    moraschi: { piede: 'Michele Buffoli, Fisioterapista OMPT  •  Tel. 333 4763406  |  Poliambulatorio Moraschi, Palazzolo (BS)' }
+  };
+  let formatoAttuale = 'personale';
+  try { const f = localStorage.getItem('mb_formato_stampa'); if (FORMATI[f]) formatoAttuale = f; } catch (e) {}
+
+  window.formatoStampa = () => formatoAttuale;
+  window.setFormatoStampa = function (f) {
+    if (!FORMATI[f]) f = 'personale';
+    formatoAttuale = f;
+    try { localStorage.setItem('mb_formato_stampa', f); } catch (e) {}
+    const sel = document.getElementById('formatoStampa');
+    if (sel && sel.value !== f) sel.value = f;
+    const scheda = document.getElementById('scheda');
+    if (!scheda) return;
+    Object.keys(FORMATI).forEach(k => scheda.classList.toggle('formato-' + k, k === f));
+    const logo = scheda.querySelector('.s-head-logo');
+    if (f === 'vita' && logo && !logo.getAttribute('src')) logo.src = logo.dataset.src;
+    const piede = document.getElementById('lblFootStudio');
+    if (piede) piede.textContent = FORMATI[f].piede;
+    if (typeof aggiornaStatoArchivio === 'function') { try { aggiornaStatoArchivio(); } catch (e) {} }
+    if (typeof aggiornaSottotitolo === 'function') aggiornaSottotitolo();
+    if (window.verificaTestiLunghi) requestAnimationFrame(() => window.verificaTestiLunghi());
+  };
+
+  function aggiornaSottotitolo() {
+    const el = document.getElementById('lblSottotitolo');
+    if (!el) return;
+    const diag = (document.getElementById('pDiagnosi') || {}).value || '';
+    const badge = (document.getElementById('lblBadge') || {}).innerText || '';
+    const vita = formatoAttuale === 'vita';
+    el.textContent = (vita || !diag.trim()) ? badge.replace(/\s*-\s*/g, '  •  ') : diag.trim();
+  }
+  if (typeof aggiorna === 'function') {
+    const primaS = aggiorna;
+    aggiorna = function () { const r = primaS.apply(this, arguments); aggiornaSottotitolo(); return r; };
+  }
+  window.setFormatoStampa(formatoAttuale);
+  aggiornaSottotitolo();
+
+  /* ── Testi lunghi ──
+     Se la nota non sta nel riquadro: prima si rimpicciolisce il carattere; se ancora non basta
+     compare l'avviso "Testo lungo" con una proposta di riassunto da verificare (salvata a parte,
+     la nota completa resta nella scheda digitale). */
+  const MAX_BREVE = 230;
+  function sfora(node) { return node.scrollHeight > node.clientHeight + 1; }
+
+  window.verificaTestiLunghi = function () {
+    const scheda = document.getElementById('scheda');
+    if (!scheda || !scheda.classList.contains('foglio')) return;
+    const fissa = /formato-(vita|moraschi)/.test(scheda.className);
+    const esercizi = raccogliEsercizi();
+    scheda.querySelectorAll('#sExContainer .s-ex').forEach((node, i) => {
+      node.classList.remove('testo-lungo', 'troppo-lungo');
+      node.querySelectorAll('.testo-avviso').forEach(el => el.remove());
+      const e = esercizi[i] || {};
+      let lungo = false;
+      if (fissa) {
+        if (sfora(node)) { node.classList.add('testo-lungo'); if (sfora(node)) { node.classList.add('troppo-lungo'); lungo = true; } }
+      } else if (String(e.note || '').length > 420) {
+        lungo = true;
+      }
+      if (lungo || e.notaBreve) {
+        const bt = document.createElement('button');
+        bt.type = 'button';
+        bt.className = 'testo-avviso' + (e.notaBreve && !lungo ? ' ok' : '');
+        bt.textContent = e.notaBreve ? (lungo ? '✂ Riassunto ancora lungo' : '✓ Riassunto verificato') : '✂ Testo lungo: riassumi';
+        bt.title = 'Verifica il testo che verrà stampato';
+        bt.addEventListener('click', ev => { ev.stopPropagation(); apriRiassunto(i); });
+        node.appendChild(bt);
+      }
+    });
+  };
+
+  // Riassunto automatico: tiene le frasi principali, toglie le parentesi, accorcia se serve.
+  window.riassumiTesto = function (testo, max) {
+    max = max || MAX_BREVE;
+    let t = String(testo || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+    if (t.length <= max) return t;
+    const frasi = t.match(/[^.!?;]+[.!?;]?/g) || [t];
+    let out = '';
+    for (const f of frasi.map(x => x.trim()).filter(Boolean)) {
+      const prova = out ? out + ' ' + f : f;
+      if (prova.length > max) break;
+      out = prova;
+    }
+    if (!out) {
+      const taglio = t.slice(0, max);
+      const p = Math.max(taglio.lastIndexOf(','), taglio.lastIndexOf(' '));
+      out = taglio.slice(0, p > max * 0.6 ? p : max).replace(/[,;:\s]+$/, '') + '…';
+    }
+    return out.replace(/;$/, '.');
+  };
+
+  function modalRiassunto() {
+    let m = document.getElementById('riassuntoModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'riassuntoModal';
+    m.className = 'riassunto-modal';
+    m.innerHTML = `<div class="riassunto-box" role="dialog" aria-modal="true">
+      <h3>Testo lungo: verifica il riassunto</h3>
+      <div class="sotto"></div>
+      <div class="originale"></div>
+      <textarea></textarea>
+      <div class="conta"></div>
+      <div class="riassunto-azioni">
+        <button type="button" data-a="togli">Stampa il testo intero</button>
+        <button type="button" data-a="annulla">Annulla</button>
+        <button type="button" data-a="ok" class="primario">Usa questo testo</button>
+      </div></div>`;
+    document.body.appendChild(m);
+    m.addEventListener('click', ev => { if (ev.target === m) m.classList.remove('open'); });
+    return m;
+  }
+
+  function apriRiassunto(i) {
+    const blocco = document.querySelectorAll('#exList .ex-block')[i];
+    if (!blocco) return;
+    const e = raccogliEsercizi()[i] || {};
+    const campo = blocco.querySelector('.ex-input-short');
+    const m = modalRiassunto();
+    m.querySelector('.sotto').innerHTML = `<strong>${escapeHtml(e.name || 'Esercizio')}</strong>: la nota non entra nel riquadro del foglio. Qui sotto c'è una versione breve proposta in automatico: controllala e correggila se serve. Sulla scheda digitale resta il testo completo.`;
+    m.querySelector('.originale').textContent = e.note || '';
+    const ta = m.querySelector('textarea');
+    ta.value = e.notaBreve || riassumiTesto(e.note);
+    const conta = m.querySelector('.conta');
+    const aggiornaConta = () => { conta.textContent = `${ta.value.length} caratteri (consigliati al massimo ${MAX_BREVE})`; conta.classList.toggle('oltre', ta.value.length > MAX_BREVE); };
+    ta.oninput = aggiornaConta; aggiornaConta();
+    m.querySelectorAll('.riassunto-azioni button').forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.a === 'ok') campo.value = ta.value.trim();
+        if (b.dataset.a === 'togli') campo.value = '';
+        m.classList.remove('open');
+        if (b.dataset.a !== 'annulla') aggiorna();
+      };
+    });
+    m.classList.add('open');
+    ta.focus();
+  }
+
+  /* ── Scala del dolore (Pain Monitoring Model) ── */
+  function disegnaPM() {
+    const box = document.getElementById('pmBox');
+    const attivo = document.getElementById('pmAttivo');
+    if (!box || !attivo) return;
+    box.classList.toggle('attivo', attivo.checked);
+    if (!attivo.checked) { box.innerHTML = ''; return; }
+    const v = document.getElementById('pmSoglia').value;
+    const soglia = parseInt(v, 10);
+    const testo = v === '4' ? '3–4' : String(soglia);
+    const gialloDa = v === '4' ? 3 : soglia;
+    const classe = n => n < gialloDa ? 'pm-verde' : (n <= soglia ? 'pm-giallo' : 'pm-rosso');
+    const celle = Array.from({ length: 11 }, (_, n) => `<span class="${classe(n)}">${n}</span>`).join('');
+    const pos = (n, cls, txt) => `<div class="${cls}" style="grid-column:${n + 1} / span ${Math.min(3, 11 - n)}">${txt}</div>`;
+    box.innerHTML = `<h4>Gestione del dolore: resta entro ${testo} su 10</h4>
+      <div class="pm-scala">${celle}</div>
+      <div class="pm-legenda">${pos(0, 'v', 'nessun problema')}${pos(gialloDa, 'g', 'accettabile')}${pos(Math.min(10, soglia + 2), 'r', 'troppo: riduci')}</div>
+      <p>Durante gli esercizi un fastidio fino a <strong>${testo}/10</strong> è accettabile e non è pericoloso. Il dolore deve tornare ai valori abituali <strong>entro il giorno dopo</strong>.</p>
+      <p>Se supera ${testo}/10 o il giorno dopo stai peggio: <strong>riduci</strong> ripetizioni, ampiezza o carico, senza fermarti del tutto. Quando per alcuni giorni resta sotto ${gialloDa}/10, puoi <strong>aumentare</strong> gradualmente.</p>`;
+  }
+  if (typeof aggiorna === 'function') {
+    const primaPM = aggiorna;
+    aggiorna = function () { const r = primaPM.apply(this, arguments); disegnaPM(); return r; };
+  }
+  disegnaPM();
 })();
 </script>
 </body>
